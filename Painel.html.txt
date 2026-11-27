@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Programação Semanal - CCO Maceió</title>
+    
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7wn5qJPC90ZXh0Pjwvc3ZnPg==">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7wn5qJPC90ZXh0Pjwvc3ZnPg==">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Programação Semanal","short_name":"Prog","start_url":"./","display":"standalone","background_color":"#eef2f5","theme_color":"#0056b3","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7wn5qJPC90ZXh0Pjwvc3ZnPg==","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <style>
+        :root { --bg-body: #eef2f5; --bg-card: #ffffff; --text-main: #2c3e50; --header-color: #0056b3; --section-bg: #009fe3; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg-body); margin: 0; padding: 10px; color: var(--text-main); }
+        .dashboard-layout { display: flex; flex-direction: column; gap: 15px; max-width: 1500px; margin: 0 auto; }
+        .custom-header { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; margin-bottom: 5px; flex-wrap: wrap; gap: 10px; }
+        .custom-header-title { font-size: 44px; font-weight: bold; color: var(--header-color); display: flex; align-items: center; gap: 10px; }
+        .custom-header-logo { display: inline-block; text-align: left; border-bottom: 2px solid #FFCC00; padding-bottom: 1px; margin-left: auto; }
+        .section-title { background-color: var(--section-bg); color: white; padding: 10px 15px; border-radius: 6px 6px 0 0; font-size: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .card { background: var(--bg-card); border-radius: 0 0 6px 6px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 5px; }
+        .relogio-pc { display: none; flex-direction: column; justify-content: center; align-items: center; background: #fff; border-left: 4px solid var(--header-color); padding: 8px 15px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); font-family: 'Courier New', monospace; font-size: 26px; font-weight: bold; color: var(--header-color); margin-left: auto; min-width: 150px; height: fit-content; align-self: center; }
+        .relogio-pc.simulando { color: #d32f2f; border-left-color: #d32f2f; box-shadow: 0 2px 4px rgba(211,47,47,0.3); }
+        .relogio-pc .badge-sim { font-size: 10px; margin-top: 5px; padding: 3px 8px; display: none; background: #d32f2f; color: #fff; border-radius: 3px; }
+        @media (min-width: 801px) { .relogio-pc { display: flex; } }
+
+        .fab-sim, .fab-progsema { position: fixed; right: 20px; color: white; width: 52px; height: 52px; border-radius: 50%; font-size: 22px; cursor: pointer; z-index: 9998; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: center; border: none; text-decoration: none; }
+        .fab-sim { bottom: 20px; background: #d32f2f; }
+        .fab-progsema { bottom: 80px; background: #0056b3; }
+        .painel-sim { position: fixed; bottom: 20px; right: 20px; background: #fff; border: 2px solid #d32f2f; border-radius: 8px; padding: 15px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 320px; display: none; }
+        .painel-sim-header { font-weight: bold; color: #d32f2f; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .btn-fechar-sim { background: transparent; border: none; font-size: 16px; cursor: pointer; color: #666; }
+        .painel-sim-label { font-size: 12px; display: block; margin-bottom: 5px; color: #333; font-weight: bold; }
+        .painel-sim-input, .painel-sim-select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; font-size: 14px; font-family: 'Courier New', monospace; }
+        .painel-sim-select { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
+        .painel-sim-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-sim-start { flex: 1 1 100%; background: #d32f2f; color: white; border: none; padding: 9px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .btn-sim-pause { flex: 1; background: #f39c12; color: white; border: none; padding: 9px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; opacity: 0.5; cursor: not-allowed; }
+        .btn-sim-stop { flex: 1; background: #666; color: white; border: none; padding: 9px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .painel-sim-status { font-size: 11px; margin-top: 10px; color: #666; min-height: 16px; text-align: center; }
+        .painel-cenario-sim { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; background: #f0f8ff; padding: 8px; border-radius: 4px; border-left: 3px solid #0056b3; }
+        .painel-cenario-sim label { font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .painel-cenario-sim .full { grid-column: 1 / -1; }
+        .painel-cenario-hint { font-size: 10px; color: #666; margin: 0 0 10px 0; }
+
+        .cenario-container { display: flex; flex-direction: column; gap: 15px; }
+        .trecho-row { border: 1px solid #ddd; border-radius: 6px; padding: 10px; background: #fafafa; display: flex; flex-direction: column; }
+        .trecho-header { font-weight: bold; color: var(--header-color); font-size: 13px; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+        .veiculos-flex { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; width: 100%; }
+        .veiculo-box { flex: 1; min-width: 140px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; background: #fff; position: relative; display: flex; flex-direction: column; }
+        .veiculo-title { font-size: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .status-icons { font-size: 14px; display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; }
+        .tag { padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .c-04 { background: #ff66cc; color: #000; }
+        .c-07 { background: #66ff99; color: #000; }
+        .c-06 { background: #ffff66; color: #000; }
+        .c-08 { background: #33ccff; color: #000; }
+        .c-loco { background: #ff9933; color: #000; }
+        .status-text { font-size: 14px; line-height: 1.5; color: #333; white-space: pre-wrap; flex-grow: 1; }
+        .btn-pdf { background: #ea4335; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; font-size: 14px; margin-top: 15px; transition: 0.2s; }
+        .btn-pdf:hover { background: #c5221f; }
+
+        /* === TAGS DE STATUS === */
+        .tag-revisao { display: inline-flex; align-items: center; font-size: 13px; font-weight: bold; margin-left: 8px; color: #000; vertical-align: middle; line-height: 1.2; }
+        .piscar-icone { display: inline-block; animation: piscar 2s infinite; margin-right: 4px; }
+        @keyframes piscar { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+
+        /* === MAPA ESQUEMÁTICO (TEMA ESCURO) ===
+           Desenho montado pelo JS (renderizarMapaEstatico): linha principal, paralelas (LC, desvio CWT, paralela CBW, linha G),
+           galpões com vagas (1ª tenda, oficina CWT, galpão CFN) e siglas — tudo alinhado pela posição de cada estação. */
+        .mapa-esquematico { background: #222; color: #fff; position: relative; height: 300px; font-family: 'Courier New', monospace; overflow: hidden; }
+        .mapa-trilhos { position: absolute; left: 20px; right: 20px; top: 0; bottom: 0; display: flex; gap: 50px; }
+        .mapa-trilho-norte { flex: 11; position: relative; }
+        .mapa-trilho-sul { flex: 4; position: relative; }
+        .bus-integracao { flex: 0 0 50px; position: relative; }
+        .bus-integracao span { position: absolute; left: 50%; transform: translateX(-50%); font-size: 36px; text-shadow: 0 3px 6px rgba(0,0,0,0.8); }
+        .trilho { position: absolute; height: 12px; margin-top: -6px; box-sizing: border-box; border-top: 2px solid #ccc; border-bottom: 2px solid #ccc; background: repeating-linear-gradient(90deg, transparent, transparent 10px, #555 10px, #555 14px); }
+        .trilho.extra { border-color: #ffcc00; border-style: dashed; }
+        .amv { position: absolute; height: 0; border-top: 2px solid #ccc; transform-origin: 0 0; }
+        .amv.extra { border-top: 2px dashed #ffcc00; }
+        .para-choque { position: absolute; width: 5px; height: 22px; margin-top: -11px; background: #d32f2f; }
+        .galpao { position: absolute; background: #333; border: 1.5px solid #9a9a9a; box-sizing: border-box; display: flex; padding: 0 3px; }
+        .galpao-telhado { position: absolute; height: 12px; background: #555; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+        .galpao-nome { position: absolute; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; color: #ddd; white-space: nowrap; transform: translateX(-50%); }
+        .galpao-vaga { flex: 1; position: relative; border-left: 1px dashed #555; }
+        .galpao-vaga:first-child { border-left: none; }
+        .galpao-vaga span { position: absolute; top: 3px; left: 0; right: 0; text-align: center; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #bbb; }
+        .ramal { position: absolute; width: 10px; margin-left: -5px; box-sizing: border-box; border-left: 2px solid #999; border-right: 2px solid #999; }
+        .nome-paralela { position: absolute; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #bbb; white-space: nowrap; }
+        .nome-paralela.extra { color: #ffcc00; }
+        .camada-veic { position: absolute; inset: 0; pointer-events: none; }
+        .mapa-estacoes { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; }
+        .mapa-estacoes span { position: absolute; bottom: 8px; transform: translateX(-50%); font-size: 14px; font-weight: bold; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; color: #aaa; transition: color 0.3s, text-shadow 0.3s; }
+        .veic { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+        .trem-wrapper { position: relative; display: flex; align-items: center; justify-content: center; }
+        .veic .trem-icone { display: inline-block; font-size: 38px; line-height: 1; z-index: 1; }
+        .veic .trem-icone.loco-icon { font-size: 44px; }
+        .veic.na-vaga .trem-icone { font-size: 30px; }
+        .veic.na-vaga .trem-icone.loco-icon { font-size: 34px; }
+        .esfera-vlt { position: absolute; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.5); border: 1px solid #000; z-index: 2; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; font-size: 12px; font-family: Arial, sans-serif; line-height: 1; box-sizing: border-box; }
+        .esfera-esquerda { left: 30%; }
+        .esfera-direita  { left: 70%; }
+        .badge-oficina { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 16px; z-index: 3; animation: piscar 2s infinite; text-align: center; background-color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+        .badge-esq { left: 30%; }
+        .badge-dir { left: 70%; }
+        .countdown { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 5px; font-size: 11px; font-weight: bold; font-family: 'Courier New', monospace; background: rgba(0,0,0,0.85); padding: 2px 6px; border-radius: 4px; white-space: nowrap; z-index: 99; box-shadow: 0 1px 4px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); }
+        @media (min-width: 801px) {
+            .countdown-pos-1 { top: 50% !important; bottom: auto !important; left: 100% !important; transform: translateY(-50%) !important; margin: 0 0 0 8px !important; }
+            .countdown-pos-2 { top: 50% !important; bottom: auto !important; right: 100% !important; left: auto !important; transform: translateY(-50%) !important; margin: 0 8px 0 0 !important; }
+        }
+        .aviso-mapa { text-align: center; padding: 10px; font-size: 12px; color: #ffff00; font-weight: bold; font-style: italic; background: #333; border-top: 1px solid #444; }
+
+        .table-container { width: 100%; overflow-x: auto; background: #000; border: 1px solid #000; margin-bottom: 20px; }
+        .grade-title { background: #ddd; color: #000; text-align: center; font-weight: bold; font-size: 15px; padding: 8px; border-bottom: 2px solid #999; letter-spacing: 1px; }
+        table.grade { width: 100%; border-collapse: collapse; font-family: 'Arial', sans-serif; font-size: 13px; text-align: center; background: #444; table-layout: fixed; }
+        table.grade th { background: #111; color: #fff; padding: 8px 4px; border: 1px solid #555; font-weight: normal; white-space: nowrap; }
+        table.grade td { border: 1px solid #666; padding: 6px 4px; color: #eee; background-color: #444; }
+        td.linha-N, td.linha-S { background-color: #222; color: #fff; font-weight: bold; width: 35px; text-align: center; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 1px; font-size: 11px; border: 1px solid #555; }
+        td.estacao { background-color: #999; color: #000; text-align: center !important; font-weight: bold; width: 120px; }
+        tr.integracao-row td { background-color: #ffffff !important; color: #000000 !important; font-weight: bold; border: 1px solid #666; text-align: center !important; }
+        table.grade tfoot td { background-color: #222; font-weight: bold; border: 1px solid #555; padding: 8px 4px; text-align: center; }
+
+        /* === QUEM ABRE / FECHA A OFICINA CENTRAL HOJE (uma linha só) === */
+        .escala-hoje { display: none; background: #fff; border-left: 4px solid #FFCC00; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); padding: 8px 15px; margin-top: 5px; }
+        .escala-hoje-linha { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; font-size: 14px; }
+        .escala-hoje-tit { font-size: 12px; color: #666; white-space: nowrap; }
+        .escala-hoje-tit b { color: var(--header-color); }
+        .escala-hoje-pessoa { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .escala-hoje-func { font-size: 12px; font-weight: bold; white-space: nowrap; }
+        .escala-hoje-func.abre { color: #1e8e3e; }
+        .escala-hoje-func.fecha { color: #d32f2f; }
+        .escala-hoje-func.central, .escala-hoje-func.norte { color: var(--header-color); }
+        .escala-hoje-nome { font-size: 15px; font-weight: bold; color: var(--text-main); }
+        .escala-hoje-tel { font-size: 13px; color: #1e8e3e; font-weight: bold; text-decoration: none; white-space: nowrap; }
+        .escala-hoje-tel:hover { text-decoration: underline; }
+        .escala-hoje-sem { font-size: 11px; color: #999; }
+        .escala-hoje-sep { color: #ccc; }
+
+        .grid-bottom { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .evento-item { padding: 8px; border-left: 4px solid #fbbc04; background: #fffdf5; margin-bottom: 8px; border-radius: 4px; }
+        .evento-data { font-weight: bold; color: #d32f2f; font-size: 11px; }
+        .evento-titulo { font-weight: bold; font-size: 13px; margin-top: 2px; }
+
+        .modal-install { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-install-content { background: #fff; border-radius: 8px; padding: 20px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .modal-install-content h3 { margin-top: 0; color: var(--header-color); }
+        .modal-install-content p { font-size: 13px; line-height: 1.5; color: #333; }
+        .modal-install-content label { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; font-size: 12px; cursor: pointer; }
+        .modal-install-content button { background: var(--header-color); color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; margin-top: 15px; cursor: pointer; width: 100%; font-size: 14px; }
+
+        #modalNovaProg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 10001; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-nova-prog-content { background: #fff; border-radius: 8px; padding: 25px; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); border-top: 6px solid #fbbc04; }
+        .modal-nova-prog-content h3 { margin-top: 0; color: #d32f2f; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .modal-nova-prog-content p { font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 20px; }
+        .modal-nova-prog-content .btn-atualizar { background: #0056b3; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; width: 100%; transition: 0.2s; }
+        .modal-nova-prog-content .btn-atualizar:hover { background: #004494; }
+
+        @media (max-width: 800px) {
+            .veiculos-flex { flex-direction: column; }
+            body { padding: 5px; }
+            .card { padding: 10px; }
+            .section-title { font-size: 13px; padding: 8px 10px; }
+            .custom-header-title { font-size: 32px; }
+            .table-container { margin-bottom: 10px; border: none; }
+            table.grade { font-size: 9px; }
+            table.grade th, table.grade td { padding: 2px 1px; word-break: break-word; }
+            table.grade th { white-space: normal !important; font-size: 8px; }
+            td.linha-N, td.linha-S { width: 18px; font-size: 7px; }
+            td.estacao { width: 50px; font-size: 8px; padding: 2px; }
+            tr.integracao-row td { font-size: 8px; }
+            .grade-title { font-size: 11px; padding: 5px; }
+            .painel-sim { width: calc(100vw - 30px); right: 15px; }
+            .status-text { font-size: 13px; }
+            .mapa-esquematico { height: 290px; }
+            .mapa-trilhos { left: 8px; right: 8px; gap: 14px; }
+            .bus-integracao { flex: 0 0 30px; }
+            .bus-integracao span { font-size: 24px; }
+            .mapa-estacoes { height: 60px; }
+            .mapa-estacoes span { bottom: 0; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); font-size: 11px; padding-bottom: 5px; }
+            .veic .trem-icone { font-size: 26px; }
+            .veic .trem-icone.loco-icon { font-size: 30px; }
+            .veic.na-vaga .trem-icone { font-size: 20px; }
+            .veic.na-vaga .trem-icone.loco-icon { font-size: 22px; }
+            .esfera-vlt { width: 15px; height: 15px; font-size: 10px; }
+            .badge-oficina { font-size: 12px; width: 18px; height: 18px; }
+            .countdown { font-size: 9px; padding: 1px 3px; }
+            .countdown-pos-1 { left: 0; transform: none; }
+            .countdown-pos-2 { left: auto; right: 0; transform: none; }
+            .galpao-nome { font-size: 9px; }
+            .galpao-vaga span, .nome-paralela { font-size: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="modalNovaProg" onclick="if(event.target===this) fecharModal('modalNovaProg')">
+        <div class="modal-nova-prog-content">
+            <h3>🔔 Nova Programação Disponível!</h3>
+            <p id="textoNovaProg">A grade de programação foi atualizada no sistema.</p>
+            <button class="btn-atualizar" onclick="fecharModal('modalNovaProg')">Entendi</button>
+        </div>
+    </div>
+
+    <div id="modalInstall" class="modal-install" onclick="if(event.target===this) fecharModal('modalInstall')">
+        <div class="modal-install-content">
+            <h3>📲 Instale o Painel de Bordo</h3>
+            <p>Para ter acesso rápido e em tela cheia, adicione este site à sua tela inicial.</p>
+            <p><strong>Android (Chrome):</strong> Toque nos 3 pontinhos no canto superior direito e selecione "Adicionar à tela inicial".</p>
+            <p><strong>iPhone (Safari):</strong> Toque no ícone de compartilhar e selecione "Adicionar à Tela de Início".</p>
+            <label><input type="checkbox" id="chkNaoMostrar" onchange="salvarPreferenciaInstalacao(this.checked)"> Não mostrar novamente</label>
+            <button onclick="fecharModalInstall()">Entendi</button>
+        </div>
+    </div>
+
+    <button id="btnProgSemaToggle" class="fab-progsema" onclick="abrirProgSema()" title="Ir para o ProgSEMA">📋</button>
+    <button id="btnSimToggle" class="fab-sim" onclick="togglePainelSim()" title="Simulador de Tempo">🧪</button>
+    
+    <div id="painelSimulacao" class="painel-sim">
+        <div class="painel-sim-header">
+            <span>🧪 Simulação de Tempo</span>
+            <button class="btn-fechar-sim" onclick="togglePainelSim()">✖</button>
+        </div>
+        <div style="text-align: center; margin-bottom: 15px; background: #222; padding: 10px; border-radius: 6px; border: 1px solid #444;">
+            <div id="relogioSimDisplay" style="font-family: 'Courier New', monospace; font-size: 26px; font-weight: bold; color: #ffff00; letter-spacing: 2px;">--:--:--</div>
+        </div>
+        <label class="painel-sim-label">Hora inicial (HH:MM):</label>
+        <input type="time" id="inputHoraSim" class="painel-sim-input" step="1" value="16:20">
+        <label class="painel-sim-label">Simular Dia:</label>
+        <select id="selectDiaSim" class="painel-sim-select" onchange="mudarDiaSimulacao()">
+            <option value="real">Tempo Real (Hoje)</option>
+            <option value="semana">Segunda a Sexta</option>
+            <option value="sabado">Sábado</option>
+        </select>
+        <label class="painel-sim-label">🚄 Cenário dos Veículos:</label>
+        <div class="painel-cenario-sim">
+            <label><input type="checkbox" id="simVlt04" checked onchange="onCenarioChange()"> VLT 04</label>
+            <label><input type="checkbox" id="simVlt06" checked onchange="onCenarioChange()"> VLT 06</label>
+            <label><input type="checkbox" id="simVlt07" checked onchange="onCenarioChange()"> VLT 07</label>
+            <label><input type="checkbox" id="simVlt08" onchange="onCenarioChange()"> VLT 08</label>
+            <label class="full"><input type="checkbox" id="simLoco" checked onchange="onCenarioChange()"> Locomotiva 6002</label>
+        </div>
+        <p class="painel-cenario-hint">✔ Marcado = segue a programação do dia (operação/troca por horário) | ✘ Desmarcado = forçado em corretiva (🛠️)</p>
+        <label class="painel-sim-label">Velocidade da Simulação:</label>
+        <select id="selectVelocidadeSim" class="painel-sim-select">
+            <option value="0.0166666667">Normal (1s real = 1s simulado)</option>
+            <option value="1" selected>1 min por 1s</option>
+            <option value="1.25">1,25 min por 1s</option>
+            <option value="1.50">1,50 min por 1s</option>
+            <option value="1.75">1,75 min por 1s</option>
+            <option value="2.00">2,00 min por 1s</option>
+            <option value="2.25">2,25 min por 1s</option>
+            <option value="2.50">2,50 min por 1s</option>
+            <option value="2.75">2,75 min por 1s</option>
+            <option value="3.00">3,00 min por 1s</option>
+        </select>
+        <div class="painel-sim-botoes">
+            <button class="btn-sim-start" onclick="iniciarSimulacao()">▶ Simular</button>
+            <button id="btnPausarSim" class="btn-sim-pause" onclick="pausarSimulacao()" disabled>⏸ Pausar</button>
+            <button class="btn-sim-stop" onclick="pararSimulacao()">⏹ Parar</button>
+        </div>
+        <div id="statusSim" class="painel-sim-status"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <div class="custom-header">
+            <div class="custom-header-title">Programação Semanal 🚉</div>
+            <div class="custom-header-logo">
+                <div style="display: flex; align-items: baseline; line-height: 1;">
+                    <span style="font-family: 'Arial Black', Impact, sans-serif; font-size: 19px; color: #005A9C; letter-spacing: -0.5px; font-weight: 900;">FULCO</span>
+                    <span style="font-family: Arial, sans-serif; font-size: 11px; color: #00A859; font-weight: bold; margin-left: 4px;">tec</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">🗺️ Mapa Esquemático de Operação</div>
+        <div class="card" style="padding: 0; background: #222; margin-bottom: 0; border-radius: 0;">
+            <div id="containerMapa"></div>
+            <div class="aviso-mapa">* Ilustrativo, não se baseia em GPS, meramente em onde deveria estar pelo tempo.</div>
+        </div>
+
+
+        <div id="escalaHoje" class="escala-hoje"></div>
+
+        <div class="section-title">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span>📋 Cenário</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button onclick="mudarDiaPainel(-1)" style="background: transparent; border: none; color: white; font-size: 18px; cursor: pointer; padding: 0 5px;">◀</button>
+                    <span id="dataHojeCenario" style="color: #ffff00; font-size: 18px; font-weight: bold;">📅 --/--/----</span>
+                    <button onclick="mudarDiaPainel(1)" style="background: transparent; border: none; color: white; font-size: 18px; cursor: pointer; padding: 0 5px;">▶</button>
+                </div>
+            </div>
+            <span id="avisoProgSema" class="aviso" style="margin:0; color:#fff; opacity:0.8; cursor:pointer;" onclick="cliqueSecreto()">Sincronizando...</span>
+        </div>
+        <div class="card">
+            <div class="cenario-container" id="gridVeiculos">
+                <p style="text-align:center; color:#666; padding: 20px;">Carregando informações...</p>
+            </div>
+        </div>
+
+
+
+        <div class="section-title">🕒 Grade Horária <span style="font-size: 11px; font-weight: normal;">(Fonte colorida indica conexão de viagem)</span></div>
+        <div class="card" style="padding: 0; background: transparent; box-shadow: none;">
+            <div id="containerGrades"></div>
+        </div>
+
+        <div class="grid-bottom">
+            <div>
+                <div class="section-title">📅 Próximos Eventos</div>
+                <div class="card"><div id="listaEventos"></div></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function formatDateToYYYYMMDD(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function getAnimDelay() { return -((Date.now() / 1000) % 2); }
+
+    let isAdmin = false;
+    let tabelasGlobais = [];
+    let simulatedTime = null; 
+    let simulatedDayType = null; 
+    let isPaused = false; 
+    let statusTrens = { '04': '', '06': '', '07': '', '08': '', 'Loco': '' };
+    let iconesBase = { '04': '', '06': '', '07': '', '08': '', 'Loco': '' };
+    let posicoesAtivas = {};
+    let primeirasCelulas = {};   // 1ª célula de cada cor/região (para o veículo esperar na estação de partida antes da 1ª viagem)
+    let rangosCores = {};
+    let estacoesDestaque = {};
+    const veiculosRegioes = { '04': 'S', '07': 'S', '06': 'N', '08': 'N', 'Loco': 'N' };
+    let cenarioSimulado = { '04': true, '06': true, '07': true, '08': false, 'Loco': true };
+    
+    let dataRef = new Date();
+
+    function getAgora() { 
+        if (simulatedTime) return new Date(simulatedTime);
+        const now = new Date();
+        now.setFullYear(dataRef.getFullYear(), dataRef.getMonth(), dataRef.getDate());
+        return now;
+    }
+    
+    const CORES_VLT = { '04': '#ff00aa', '07': '#00ff00', '06': '#ffff00', '08': '#00ccff', 'Loco': '#ff9900' };
+    const MAP_NOMES = { 'Lourenço': 'CLA', 'Rio Largo': 'CRL', 'Gustavo Paiva': 'CGP', 'Utinga': 'CUT', 'Satuba': 'CWT', 'Rio Novo': 'CRN', 'ABC': 'CAB', 'Fernão Velho': 'CFV', 'Goiabeira': 'CGO', 'Sururu de Capote': 'CSC', 'Bebedouro': 'CBW', 'Bom Parto': 'CBP', 'Mercado': 'CME', 'Maceió': 'CMA', 'Jaraguá': 'CJK' };
+
+    function getMarcadorVlt(v, isSubida, inOficina = false) {
+        if (v === 'Loco') return '';
+        const cor = CORES_VLT[v];
+        if (!cor) return ''; 
+        const num = parseInt(v);
+        const posClass = inOficina ? 'esfera-esquerda' : (isSubida ? 'esfera-direita' : 'esfera-esquerda');
+        return `<span class="esfera-vlt ${posClass}" style="background-color: ${cor};">${num}</span>`;
+    }
+
+    function formatCountdown(diffMinutos) {
+        if (diffMinutos < 0) diffMinutos = 0;
+        const totalSeg = Math.max(0, Math.floor(diffMinutos * 60));
+        if (totalSeg < 3600) {
+            const min = Math.floor(totalSeg / 60);
+            const seg = totalSeg % 60;
+            return `${String(min).padStart(2, '0')}'${String(seg).padStart(2, '0')}"`;
+        } else {
+            const horas = Math.floor(totalSeg / 3600);
+            const min = Math.floor((totalSeg % 3600) / 60);
+            return `${horas}h${String(min).padStart(2, '0')}'`;
+        }
+    }
+
+    window.onload = function() {
+        // Aberto pelo app instalado (página do GitHub): não precisa do aviso "Instale o Painel"
+        let dentroDoApp = false; try { dentroDoApp = window.self !== window.top; } catch (e) { dentroDoApp = true; }
+        try { if (!dentroDoApp && localStorage.getItem('ocultarAvisoInstalacao') !== 'true') document.getElementById('modalInstall').style.display = 'flex'; } catch (e) {}
+        try { verificarAcessoAdmin(); } catch (e) {}
+        try { carregarEventos(); } catch (e) {}
+        try { atualizarRelogio(); } catch (e) {}
+        try { document.getElementById('containerMapa').innerHTML = renderizarMapaEstatico(); } catch (e) {}
+        try { carregarDadosProgSema(); } catch (e) {}
+        try { carregarEscalaHoje(); setInterval(carregarEscalaHoje, 10 * 60 * 1000); } catch (e) {}
+        
+        try { 
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            const diaStr = diasSemana[dataRef.getDay()];
+            document.getElementById('dataHojeCenario').innerText = `📅 ${diaStr}, ${dataRef.toLocaleDateString('pt-BR')}`; 
+        } catch (e) {}
+
+        setInterval(() => {
+            if (simulatedTime && !isPaused) {
+                const velocidade = parseFloat(document.getElementById('selectVelocidadeSim').value);
+                simulatedTime = new Date(simulatedTime.getTime() + (velocidade * 60000));
+            }
+            atualizarRelogio();
+            atualizarTagsStatus();
+            atualizarIconesCards();
+            if (tabelasGlobais.length > 0) { atualizarCoresTabelas(tabelasGlobais); atualizarMapa(); }
+            verificarAlarmeRevisao();
+        }, 1000);
+    };
+
+    function mudarDiaPainel(delta) {
+        dataRef.setDate(dataRef.getDate() + delta);
+        const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+        const diaStr = diasSemana[dataRef.getDay()];
+        document.getElementById('dataHojeCenario').innerText = `📅 ${diaStr}, ${dataRef.toLocaleDateString('pt-BR')}`;
+        carregarDadosProgSema();
+        if (tabelasGlobais.length > 0) { atualizarCoresTabelas(tabelasGlobais); atualizarMapa(); }
+    }
+
+    // Botões do administrador (📋 ProgSEMA e 🧪 simulação): só para o Fulco.
+    // Aparecem sozinhos na conta Google dele; em outro aparelho, 3 toques em "Sincronizado" pedem o PIN do COMAN.
+    function liberarAdmin() {
+        isAdmin = true;
+        document.getElementById('btnSimToggle').style.display = 'flex';
+        document.getElementById('btnProgSemaToggle').style.display = 'flex';
+    }
+    let clicksSecretos = 0;
+    function cliqueSecreto() {
+        clicksSecretos++;
+        setTimeout(() => { clicksSecretos = 0; }, 2000);
+        if (clicksSecretos < 3) return;
+        clicksSecretos = 0;
+        if (isAdmin) { togglePainelSim(); return; }
+        pedirPinAdmin();
+    }
+    function pedirPinAdmin() {
+        const fundo = document.createElement('div');
+        fundo.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10002; display:flex; align-items:center; justify-content:center; padding:20px;';
+        fundo.innerHTML = `<div style="background:#fff; border-radius:8px; padding:20px; width:100%; max-width:320px; text-align:center; border-top:6px solid #0056b3;">
+            <h3 style="margin:0 0 8px; color:#0056b3;">🔒 Área do administrador</h3>
+            <p style="font-size:13px; color:#333; margin:0 0 12px;">Digite o seu PIN do COMAN.</p>
+            <input id="pinAdm" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="width:100%; box-sizing:border-box; padding:10px; font-size:20px; letter-spacing:6px; text-align:center; border:1px solid #ccc; border-radius:6px;">
+            <div id="msgAdm" style="font-size:12px; color:#d32f2f; min-height:16px; margin-top:6px;"></div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button id="btnAdmCanc" style="flex:1; padding:10px; border:none; border-radius:6px; background:#ddd; font-weight:bold; cursor:pointer;">Cancelar</button>
+                <button id="btnAdmOk" style="flex:1; padding:10px; border:none; border-radius:6px; background:#0056b3; color:#fff; font-weight:bold; cursor:pointer;">Entrar</button>
+            </div></div>`;
+        document.body.appendChild(fundo);
+        const inp = fundo.querySelector('#pinAdm'), msg = fundo.querySelector('#msgAdm');
+        const fechar = () => fundo.remove();
+        const enviar = () => {
+            const pin = inp.value.trim();
+            if (!/^\d{6}$/.test(pin)) { msg.innerText = 'O PIN tem 6 números.'; return; }
+            msg.style.color = '#666'; msg.innerText = 'Conferindo...';
+            google.script.run.withSuccessHandler(function(r) {
+                if (r && r.ok && r.admin) {
+                    try { localStorage.setItem('painel_admin_token', r.token); } catch (e) {}
+                    fechar(); liberarAdmin(); togglePainelSim();
+                } else { msg.style.color = '#d32f2f'; msg.innerText = (r && r.msg) || 'PIN incorreto.'; inp.value = ''; inp.focus(); }
+            }).withFailureHandler(function() { msg.style.color = '#d32f2f'; msg.innerText = 'Sem conexão. Tente de novo.'; }).entrarAdmin(pin);
+        };
+        fundo.querySelector('#btnAdmCanc').onclick = fechar;
+        fundo.querySelector('#btnAdmOk').onclick = enviar;
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') enviar(); });
+        setTimeout(() => inp.focus(), 50);
+    }
+
+    // Abre o ProgSEMA pela página do GitHub (assim não aparece a faixa do Google)
+    function abrirProgSema() {
+        window.open('https:' + String.fromCharCode(47, 47) + 'fulcocbtu.github.io/programacao/progsema.html', '_blank');
+    }
+
+    function verificarAcessoAdmin() {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+        // Já entrou com o PIN neste aparelho antes? (o "crachá" fica guardado até sair ou zerar o PIN no COMAN)
+        let tk = ''; try { tk = localStorage.getItem('painel_admin_token') || ''; } catch (e) {}
+        if (tk) google.script.run.withSuccessHandler(function(r) {
+            if (r && r.ok && r.admin) liberarAdmin(); else { try { localStorage.removeItem('painel_admin_token'); } catch (e) {} }
+        }).minhaSessao(tk);
+        google.script.run.withSuccessHandler(function(email) {
+            const emailsPermitidos = ["allanfulco7@gmail.com", "fulco.cbtu@gmail.com"];
+            if (emailsPermitidos.includes((email || '').toLowerCase().trim())) liberarAdmin();
+        }).getUsuarioAtual();
+    }
+
+    function fecharModalInstall() { fecharModal('modalInstall'); }
+    function salvarPreferenciaInstalacao(checked) {
+        if (checked) localStorage.setItem('ocultarAvisoInstalacao', 'true'); else localStorage.removeItem('ocultarAvisoInstalacao');
+    }
+
+    function atualizarRelogio() {
+        const elMain = document.getElementById('relogioDisplay');
+        const elSim = document.getElementById('relogioSimDisplay');
+        const a = getAgora();
+        const timeStr = `${String(a.getHours()).padStart(2,'0')}:${String(a.getMinutes()).padStart(2,'0')}:${String(a.getSeconds()).padStart(2,'0')}`;
+        if (elMain) {
+            elMain.innerHTML = timeStr;
+            const badge = elMain.nextElementSibling;
+            if (simulatedTime) { elMain.parentElement.classList.add('simulando'); if (badge) badge.style.display = 'inline-block'; } 
+            else { elMain.parentElement.classList.remove('simulando'); if (badge) badge.style.display = 'none'; }
+        }
+        if (elSim) { elSim.innerHTML = timeStr; elSim.style.color = simulatedTime ? '#ffff00' : '#555'; }
+    }
+
+    function togglePainelSim() {
+        const painel = document.getElementById('painelSimulacao');
+        const fab = document.getElementById('btnSimToggle');
+        const aberto = painel.style.display === 'block';
+        painel.style.display = aberto ? 'none' : 'block';
+        fab.style.display = aberto ? 'flex' : 'none';
+    }
+
+    function atualizarCenarioSimulado() {
+        cenarioSimulado['04'] = document.getElementById('simVlt04').checked;
+        cenarioSimulado['06'] = document.getElementById('simVlt06').checked;
+        cenarioSimulado['07'] = document.getElementById('simVlt07').checked;
+        cenarioSimulado['08'] = document.getElementById('simVlt08').checked;
+        cenarioSimulado['Loco'] = document.getElementById('simLoco').checked;
+    }
+
+    function onCenarioChange() { atualizarCenarioSimulado(); if (simulatedTime) atualizarMapa(); }
+    function mudarDiaSimulacao() {
+        const tipoDia = document.getElementById('selectDiaSim').value;
+        simulatedDayType = (tipoDia === 'semana') ? 'semana' : (tipoDia === 'sabado' ? 'sabado' : null);
+        if (simulatedTime) { atualizarCenarioSimulado(); inicializarTabelas(); }
+    }
+
+    function iniciarSimulacao() {
+        const input = document.getElementById('inputHoraSim').value;
+        if (!input) return alert('Digite uma hora no formato HH:MM.');
+        const tipoDia = document.getElementById('selectDiaSim').value;
+        simulatedDayType = (tipoDia === 'semana') ? 'semana' : (tipoDia === 'sabado' ? 'sabado' : null);
+        const [h, m, s] = input.split(':').map(Number);
+        const d = new Date(dataRef);
+        d.setHours(h, m, s || 0, 0);
+        simulatedTime = d; isPaused = false; 
+        const btnPausar = document.getElementById('btnPausarSim');
+        btnPausar.innerHTML = '⏸ Pausar'; btnPausar.style.background = '#f39c12'; btnPausar.disabled = false; btnPausar.style.opacity = '1'; btnPausar.style.cursor = 'pointer';
+        document.getElementById('statusSim').innerHTML = `✅ Simulando a partir de <b>${input}</b>`;
+        atualizarCenarioSimulado(); inicializarTabelas(); atualizarRelogio();
+    }
+
+    function pausarSimulacao() {
+        if (!simulatedTime) return;
+        isPaused = !isPaused;
+        const btn = document.getElementById('btnPausarSim');
+        if (isPaused) { btn.innerHTML = '▶ Retomar'; btn.style.background = '#34a853'; document.getElementById('statusSim').innerHTML = `⏸️ Simulação Pausada.`; } 
+        else { btn.innerHTML = '⏸ Pausar'; btn.style.background = '#f39c12'; document.getElementById('statusSim').innerHTML = `▶️ Simulação Retomada.`; }
+    }
+
+    function pararSimulacao() {
+        simulatedTime = null; simulatedDayType = null; isPaused = false;
+        const btnPausar = document.getElementById('btnPausarSim');
+        btnPausar.innerHTML = '⏸ Pausar'; btnPausar.style.background = '#f39c12'; btnPausar.disabled = true; btnPausar.style.opacity = '0.5'; btnPausar.style.cursor = 'not-allowed';
+        document.getElementById('statusSim').textContent = '⏹️ Simulação parada (tempo real).'; document.getElementById('selectDiaSim').value = 'real';
+        inicializarTabelas(); atualizarRelogio();
+    }
+
+    const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    let dadosProgHojeGlobal = null;
+    let textoHojeParaAlarme = "";
+
+    function getStatusRevisao(v) {
+        const txt = statusTrens[v] || '';
+        const agora = getAgora();
+        const nowMins = agora.getHours() * 60 + agora.getMinutes() + agora.getSeconds() / 60;
+        let inicioMins = null, fimMins = null;
+        let matchRev = txt.match(/entre\s*(\d{1,2}:\d{2})\s*e\s*(\d{1,2}:\d{2})/i);
+        if (matchRev) {
+            inicioMins = Number(matchRev[1].split(':')[0]) * 60 + Number(matchRev[1].split(':')[1]);
+            fimMins = Number(matchRev[2].split(':')[0]) * 60 + Number(matchRev[2].split(':')[1]);
+        }
+        if (inicioMins !== null && fimMins !== null && nowMins >= inicioMins && nowMins < fimMins) {
+            const diff = fimMins - nowMins;
+            return `<span id="tag-status-${v}" class="tag-revisao"><span class="piscar-icone" style="animation-delay: ${getAnimDelay()}s;">👨🏼‍🔧</span> Revisão (${formatCountdown(diff)})</span>`;
+        }
+        return `<span id="tag-status-${v}"></span>`;
+    }
+
+    function atualizarTagsStatus() {
+        ['04', '06', '07', '08', 'Loco'].forEach(v => {
+            const el = document.getElementById(`tag-status-${v}`);
+            if (el) el.outerHTML = getStatusRevisao(v);
+        });
+    }
+
+    function atualizarIconesCards() {
+        ['04', '06', '07', '08', 'Loco'].forEach(v => {
+            const el = document.getElementById(`status-icons-${v}`);
+            if (!el) return;
+            const novo = getIconesCard(v);
+            if (el.textContent !== novo) el.textContent = novo;
+        });
+    }
+
+    function carregarDadosProgSema() {
+        const grid = document.getElementById('gridVeiculos');
+        const aviso = document.getElementById('avisoProgSema');
+        aviso.innerHTML = "Sincronizando...";
+        
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+            aviso.innerHTML = "⚠️ Sem conexão com a nuvem.";
+            grid.innerHTML = "<p style='color:#666; text-align:center;'>Modo offline. Não foi possível carregar a programação.</p>";
+            return;
+        }
+        
+        google.script.run.withSuccessHandler(function(nuvemData) {
+            try {
+                let historico = [];
+                if (nuvemData && nuvemData !== '[]' && nuvemData !== 'null') {
+                    historico = JSON.parse(nuvemData);
+                    localStorage.setItem('cco_historico', nuvemData);
+                } else {
+                    const historicoRaw = localStorage.getItem('cco_historico');
+                    if (historicoRaw) historico = JSON.parse(historicoRaw);
+                }
+
+                if (historico.length === 0) throw new Error("Nenhum histórico encontrado.");
+                historico.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                const hojeStr = formatDateToYYYYMMDD(dataRef);
+                let progHoje = null;
+                for (let i = 0; i < historico.length; i++) {
+                    if (hojeStr >= historico[i].dataInicio && hojeStr <= historico[i].dataFim) { progHoje = historico[i]; break; }
+                }
+                
+                aviso.innerHTML = `✅ Sincronizado (agora)`;
+                if (!progHoje) throw new Error("Nenhuma programação para este dia.");
+                dadosProgHojeGlobal = progHoje.texto;
+
+                const blocos = progHoje.texto.split(/(?=\[)/);
+                const diaNum = String(dataRef.getDate()).padStart(2, '0');
+                const nomeDiaHoje = diasSemana[dataRef.getDay()].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+                textoHojeParaAlarme = "";
+                blocos.forEach(bloco => {
+                    let linhas = bloco.split('\n').map(l => l.trim()).filter(l => l);
+                    const linhaData = linhas.find(l => l.includes('(') && l.includes(')'));
+                    if (linhaData) {
+                        const dataNorm = linhaData.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+                        if (dataNorm.includes(nomeDiaHoje) && linhaData.includes(diaNum)) textoHojeParaAlarme += bloco + "\n";
+                    }
+                });
+
+                function extrairBloco(veiculoNome) {
+                    for (let bloco of blocos) {
+                        let linhas = bloco.split('\n').map(l => l.trim()).filter(l => l);
+                        linhas = linhas.filter(l => !/^[-=._\s]+$/.test(l));
+                        if (linhas.length > 0 && linhas[0].toLowerCase() === `[${veiculoNome.toLowerCase()}]`) {
+                            const linhaData = linhas.find(l => l.includes('(') && l.includes(')'));
+                            if (linhaData) {
+                                const dataNorm = linhaData.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+                                if (dataNorm.includes(nomeDiaHoje) && linhaData.includes(diaNum)) return linhas.slice(1).filter(l => !l.toLowerCase().includes(nomeDiaHoje)).join('\n');
+                            }
+                        }
+                    }
+                    return "⚠️ Dados não encontrados.";
+                }
+
+                statusTrens['04'] = extrairBloco('VLT 04'); statusTrens['07'] = extrairBloco('VLT 07'); statusTrens['06'] = extrairBloco('VLT 06'); statusTrens['08'] = extrairBloco('VLT 08'); statusTrens['Loco'] = extrairBloco('LOCOMOTIVA 6002');
+
+                let iconesHoje = { '04': '', '07': '', '06': '', '08': '', 'Loco': '' };
+                let foundInSnapshot = false;
+
+                if (progHoje.snapshot && progHoje.snapshot.tabelaHTML) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = progHoje.snapshot.tabelaHTML;
+                    const hojeStrFormatado = `(${diaNum})`;
+                    const rows = tempDiv.querySelectorAll('tr');
+                    for (let row of rows) {
+                        const tdData = row.querySelector('td:first-child');
+                        if (tdData && tdData.innerText.includes(hojeStrFormatado)) {
+                            const tds = row.querySelectorAll('td');
+                            if (tds.length >= 6) {
+                                iconesHoje['04'] = tds[1].getAttribute('data-icone') || '';
+                                iconesHoje['07'] = tds[2].getAttribute('data-icone') || '';
+                                iconesHoje['06'] = tds[3].getAttribute('data-icone') || '';
+                                iconesHoje['08'] = tds[4].getAttribute('data-icone') || '';
+                                iconesHoje['Loco'] = tds[5].getAttribute('data-icone') || '';
+                                foundInSnapshot = true;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                function getIcones(txt) {
+                    if (!txt) return '';
+                    if ((txt.includes('Corretivas') || txt.includes('Manutenção')) && txt.includes('liberado até às') && txt.includes('entrar em operação')) return "⚙️🔀";
+                    if (txt.includes('No horário da revisão') && (txt.includes('entrar para a corretiva') || txt.includes('entrar para o dique') || txt.includes('início das corretivas') || txt.includes('liberado para operar'))) return "🔀";
+                    const isCorretiva = txt.split('\n').some(ehLinhaCorretiva);
+                    const hasMovimentoFinal = txt.includes('No final da operação');
+                    let hasMovimentoRevisao = txt.includes('No horário da revisão');
+                    let arrow = "";
+                    if (hasMovimentoFinal) {
+                        if (!txt.includes('na segunda-feira') && !txt.includes('amanhã') && !txt.includes('dia útil posterior')) arrow = "⬇️";
+                    }
+                    if (isCorretiva) { if (arrow === "⬇️") return "⚙️⬇️"; if (hasMovimentoRevisao) return "⚙️🔀"; return "⚙️"; }
+                    if (arrow === "⬇️") return "⬇️";
+                    if (hasMovimentoRevisao) return "🔀";
+                    return "";
+                }
+
+                ['04', '07', '06', '08', 'Loco'].forEach(v => { if (!foundInSnapshot || !iconesHoje[v]) iconesHoje[v] = getIcones(statusTrens[v]); });
+
+                const icone04 = iconesHoje['04']; const icone07 = iconesHoje['07']; const icone06 = iconesHoje['06']; const icone08 = iconesHoje['08']; const iconeLoco = iconesHoje['Loco'];
+                iconesBase = { '04': icone04, '07': icone07, '06': icone06, '08': icone08, 'Loco': iconeLoco };
+                
+                grid.innerHTML = `
+                    <div class="trecho-row"><div class="trecho-header">Trecho Sul (Central)</div><div class="veiculos-flex">
+                        <div class="veiculo-box"><div class="veiculo-title"><span class="tag c-04">🚄 VLT 04</span><span class="status-icons" id="status-icons-04">${icone04}</span>${getStatusRevisao('04')}</div><div class="status-text">${statusTrens['04'].replace(/\n/g, '<br>')}</div></div>
+                        <div class="veiculo-box"><div class="veiculo-title"><span class="tag c-07">🚄 VLT 07</span><span class="status-icons" id="status-icons-07">${icone07}</span>${getStatusRevisao('07')}</div><div class="status-text">${statusTrens['07'].replace(/\n/g, '<br>')}</div></div>
+                        <div class="relogio-pc"><span id="relogioDisplay">--:--:--</span><span class="badge-sim">SIMULAÇÃO</span></div>
+                    </div></div>
+                    <div class="trecho-row"><div class="trecho-header">Trecho Norte (CLA/CWT)</div><div class="veiculos-flex">
+                        <div class="veiculo-box"><div class="veiculo-title"><span class="tag c-06">🚄 VLT 06</span><span class="status-icons" id="status-icons-06">${icone06}</span>${getStatusRevisao('06')}</div><div class="status-text">${statusTrens['06'].replace(/\n/g, '<br>')}</div></div>
+                        <div class="veiculo-box"><div class="veiculo-title"><span class="tag c-08">🚄 VLT 08</span><span class="status-icons" id="status-icons-08">${icone08}</span>${getStatusRevisao('08')}</div><div class="status-text">${statusTrens['08'].replace(/\n/g, '<br>')}</div></div>
+                        <div class="veiculo-box"><div class="veiculo-title"><span class="tag c-loco">🚂 LOCO 6002</span><span class="status-icons" id="status-icons-Loco">${iconeLoco}</span>${getStatusRevisao('Loco')}</div><div class="status-text">${statusTrens['Loco'].replace(/\n/g, '<br>')}</div></div>
+                    </div></div>
+                    <button class="btn-pdf" onclick="gerarPdfHistorico()">📄 Programação completa (PDF) - Dia Selecionado</button>
+                `;
+                atualizarRelogio(); inicializarTabelas();
+                atualizarIconesCards();
+
+            } catch (e) {
+                aviso.innerHTML = `⚠️ ${e.message}`;
+                grid.innerHTML = "<p style='color:#666; text-align:center;'>Nenhuma programação encontrada para este dia no sistema.</p>";
+            }
+        }).withFailureHandler(function(err) {
+            aviso.innerHTML = "⚠️ Erro de conexão."; grid.innerHTML = "<p style='color:#666; text-align:center;'>Falha ao comunicar com o servidor.</p>"; console.error(err);
+        }).getHistoricoNuvem();
+    }
+
+    function gerarPdfHistorico() {
+        if (!dadosProgHojeGlobal) return alert("Nenhum histórico carregado para gerar o PDF.");
+        const janelaImpressao = window.open('', '_blank');
+        if (!janelaImpressao) return alert("Por favor, permita pop-ups para visualizar a grade.");
+        let dtIni = "", dtFim = "", titleTag = "ProgSEMA";
+        const matchPeriodo = dadosProgHojeGlobal.match(/Período: (\d{2}\/\d{2}\/\d{4}) até (\d{2}\/\d{2}\/\d{4})/);
+        if (matchPeriodo) {
+            dtIni = matchPeriodo[1]; dtFim = matchPeriodo[2];
+            const pIni = dtIni.split('/'); const pFim = dtFim.split('/');
+            titleTag = `ProgSEMA ${pIni[0]}${pIni[1]}${pIni[2].slice(-2)}-${pFim[0]}${pFim[1]}${pFim[2].slice(-2)}`;
+        }
+        let htmlContent = `<html><head><title>${titleTag}</title><style>body{font-family:Arial;padding:20px;font-size:12px}.header-actions{display:flex;justify-content:flex-end;margin-bottom:20px}.btn-print{background:#0056b3;color:#fff;border:none;padding:10px 20px;border-radius:4px;font-size:14px;font-weight:bold;cursor:pointer}.header-title{background:#d9d9d9;text-align:center;font-weight:bold;padding:15px;font-size:18px;border:1px solid #000;border-bottom:none}.header-subtitle{display:flex;border:1px solid #000;border-bottom:none;font-size:14px;background:#fff;align-items:center;justify-content:space-between;padding:0 15px}.header-subtitle .title-left{font-weight:bold;padding:10px 0}.header-subtitle .title-data{color:#005A9C;margin-left:5px}.header-subtitle .title-logo{text-align:right;padding:10px 0;display:flex;align-items:center;justify-content:flex-end}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th,td{border:1px solid #000;padding:10px;text-align:left;vertical-align:top;word-wrap:break-word}th{text-align:center;font-weight:bold;font-size:14px;padding:10px 5px}.th-datas{background:#000;color:#fff;width:100px}.th-mac04{background:#ff66cc;color:#000}.th-mac07{background:#66ff99;color:#000}.th-mac06{background:#ffff66;color:#000}.th-mac08{background:#33ccff;color:#000}.th-loco{background:#ff9933;color:#000}.col-data{font-weight:bold;text-align:center!important;vertical-align:middle!important;background:#f2f2f2;font-size:14px}.col-data-dom{color:red!important}.col-data-sab{color:#1a73e8!important}.cell-text{white-space:pre-wrap;line-height:1.4}@media print{.header-actions{display:none}body{padding:0}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style></head><body>
+            <div class="header-actions"><button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+            <div class="header-title">PROGRAMAÇÃO SEMANAL DE MANUTENÇÃO DE VLT's E LOCOMOTIVA DA COMAN</div>
+            <div class="header-subtitle"><div class="title-left">Início da Programação: <span class="title-data">${dtIni} até ${dtFim}</span></div><div class="title-logo"><div style="display:inline-block;text-align:left;border-bottom:2px solid #FFCC00;padding-bottom:1px"><div style="display:flex;align-items:baseline;line-height:1"><span style="font-family:'Arial Black',Impact,sans-serif;font-size:24px;color:#005A9C;letter-spacing:-.5px;font-weight:900">FULCO</span><span style="font-family:Arial;font-size:14px;color:#00A859;font-weight:bold;margin-left:4px">tec</span></div></div></div></div>
+            <table><thead><tr><th class="th-datas">DATAS</th><th class="th-mac04">VLT 04</th><th class="th-mac07">VLT 07</th><th class="th-mac06">VLT 06</th><th class="th-mac08">VLT 08</th><th class="th-loco">LOCOMOTIVA 6002</th></tr></thead><tbody>`;
+        const linhas = dadosProgHojeGlobal.split('\n'); let matriz = {}; let currentDia = null; let currentVeiculo = null;
+        linhas.forEach(l => {
+            l = l.trim(); if (l === '' || l.includes('---') || l.includes('===')) return;
+            const matchDia = l.match(/^(Dom|Seg|Ter|Qua|Qui|Sex|Sáb) \((\d{2})\)$/);
+            if (matchDia) { currentDia = l; if (!matriz[currentDia]) matriz[currentDia] = {}; return; }
+            const matchVeiculo = l.match(/^\[(.*?)\]$/);
+            if (matchVeiculo) { currentVeiculo = matchVeiculo[1]; return; }
+            if (currentDia && currentVeiculo) { if (!matriz[currentDia][currentVeiculo]) matriz[currentDia][currentVeiculo] = []; matriz[currentDia][currentVeiculo].push(l); }
+        });
+        for (let dia in matriz) {
+            const diaStr = dia.split(' ')[0];
+            let tdClass = 'col-data'; if (diaStr === 'Dom') tdClass += ' col-data-dom'; else if (diaStr === 'Sáb') tdClass += ' col-data-sab';
+            htmlContent += `<tr><td class="${tdClass}">${dia}</td>`;
+            ['VLT 04', 'VLT 07', 'VLT 06', 'VLT 08', 'LOCOMOTIVA 6002'].forEach(v => { htmlContent += `<td class="cell-text">${matriz[dia][v] ? matriz[dia][v].join('<br>') : ''}</td>`; });
+            htmlContent += `</tr>`;
+        }
+        htmlContent += `</tbody></table></body></html>`;
+        janelaImpressao.document.write(htmlContent); janelaImpressao.document.close();
+    }
+
+    function verificarAlarmeRevisao() {
+        if (simulatedTime || !textoHojeParaAlarme) return;
+        const agoraReal = new Date(); const horaAtual = agoraReal.getHours() * 60 + agoraReal.getMinutes();
+        const hojeStr = formatDateToYYYYMMDD(dataRef);
+        let alarmesDisparados = [];
+        try { alarmesDisparados = JSON.parse(localStorage.getItem('cco_alarmes_disparados') || '[]'); alarmesDisparados = alarmesDisparados.filter(id => id.startsWith(hojeStr)); } catch (e) {}
+        const matches = textoHojeParaAlarme.match(/entre\s*(\d{1,2}:\d{2})\s*e\s*(\d{1,2}:\d{2})/gi);
+        if (!matches) return;
+        matches.forEach(m => {
+            const [_, ini, fim] = m.match(/entre\s*(\d{1,2}:\d{2})\s*e\s*(\d{1,2}:\d{2})/i);
+            const vFim = Number(fim.split(':')[0]) * 60 + Number(fim.split(':')[1]);
+            const idAlarme = `${hojeStr}_${fim}`;
+            if (horaAtual >= vFim - 5 && horaAtual < vFim && !alarmesDisparados.includes(idAlarme)) {
+                alarmesDisparados.push(idAlarme);
+                localStorage.setItem('cco_alarmes_disparados', JSON.stringify(alarmesDisparados));
+                if ("Notification" in window && Notification.permission === 'granted') new Notification("Aviso de Revisão", { body: `Faltam 5 minutos para o fim da revisão (${fim}).` });
+            }
+        });
+    }
+
+    if ("Notification" in window) Notification.requestPermission();
+
+    const headersDescida = ['USI-01', 'USI-03 (Loco)', 'USI-05', '', 'USI-07 (Loco)', 'USI-09 (Loco)', 'USI-11', 'USI-13 (Loco)', 'USI-15'];
+    const rodapeDescida = ['USI-17', 'USI-19', 'USI-21', 'USI-23', 'USI-25', 'USI-27', 'USI-29', 'USI-31', 'USI-33'];
+    const dadosDescida = [
+        { tipo: 'dados', n: 'N', est: 'Lourenço', h: ['05:05', '05:55', '07:30', '', '09:53', '12:14', '15:00', '16:38', '18:03'] }, { tipo: 'dados', n: 'N', est: 'Rio Largo', h: ['05:09', '05:59', '07:34', '', '09:57', '12:18', '15:04', '16:42', '18:07'] },
+        { tipo: 'dados', n: 'N', est: 'Gustavo Paiva', h: ['05:13', '06:04', '07:38', '', '10:02', '12:23', '15:08', '16:47', '18:11'] }, { tipo: 'dados', n: 'N', est: 'Utinga', h: ['05:21', '06:14', '07:46', '', '10:12', '12:33', '15:16', '16:57', '18:19'] },
+        { tipo: 'dados', n: 'N', est: 'Satuba', h: ['05:31', '06:27', '07:56', '', '10:25', '12:45', '15:26', '17:10', '18:29'] }, { tipo: 'dados', n: 'N', est: 'Rio Novo', h: ['05:35', '06:32', '08:00', '', '10:30', '12:50', '15:30', '17:15', '18:33'] },
+        { tipo: 'dados', n: 'N', est: 'ABC', h: ['05:39', '06:37', '08:04', '', '10:35', '12:55', '15:34', '17:20', '18:37'] }, { tipo: 'dados', n: 'N', est: 'Fernão Velho', h: ['05:43', '06:41', '08:08', '', '10:40', '12:59', '15:38', '17:24', '18:42'] },
+        { tipo: 'dados', n: 'N', est: 'Goiabeira', h: ['05:46', '06:45', '08:11', '', '10:44', '13:03', '15:41', '17:28', '18:45'] }, { tipo: 'dados', n: 'N', est: 'Sururu de Capote', h: ['05:52', '06:52', '08:17', '', '10:51', '13:10', '15:47', '17:35', '18:51'] },
+        { tipo: 'dados', n: 'N', est: 'Bebedouro', h: ['05:55', '06:55', '08:20', '', '10:54', '13:13', '15:50', '17:38', '18:54'] }, { tipo: 'integracao', n: '', est: 'Integração | Ônibus', h: ['05:56', '06:56', '08:21', '', '10:55', '13:12', '15:51', '17:39', '18:55'] },
+        { tipo: 'dados', n: 'S', est: 'Bom Parto', h: ['06:15', '07:25', '08:55', '09:35', '11:25', '13:41', '16:20', '18:10', '19:15'] }, { tipo: 'dados', n: 'S', est: 'Mercado', h: ['06:20', '07:30', '09:00', '09:40', '11:30', '13:46', '16:25', '18:15', '19:20'] },
+        { tipo: 'dados', n: 'S', est: 'Maceió', h: ['06:25', '07:35', '09:05', '09:45', '11:35', '13:50', '16:30', '18:20', '19:25'] }, { tipo: 'dados', n: 'S', est: 'Jaraguá', h: ['06:31', '07:41', '09:11', '09:51', '11:41', '13:57', '16:36', '18:26', ''] }
+    ];
+    const headersSubida = ['USG-18', 'USG-20', 'USG-22', 'USG-24', 'USG-26', 'USG-28', 'USG-30', 'USG-32', 'USG-34'];
+    const rodapeSubida = ['USG-02', '', 'USG-04 (Loco)', 'USG-06', 'USG-08 (Loco)', 'USG-10 (Loco)', 'USG-12', 'USG-14 (Loco)', 'USG-16'];
+    const dadosSubida = [
+        { tipo: 'dados', n: 'S', est: 'Jaraguá', h: ['', '07:05', '07:45', '09:15', '10:20', '13:00', '16:00', '17:00', '18:30'] }, { tipo: 'dados', n: 'S', est: 'Maceió', h: ['05:32', '07:11', '07:51', '09:21', '10:26', '13:06', '16:06', '17:06', '18:36'] },
+        { tipo: 'dados', n: 'S', est: 'Mercado', h: ['05:37', '07:16', '07:56', '09:26', '10:31', '13:11', '16:11', '17:11', '18:41'] }, { tipo: 'dados', n: 'S', est: 'Bom Parto', h: ['05:42', '07:21', '08:01', '09:31', '10:36', '13:16', '16:16', '17:16', '18:46'] },
+        { tipo: 'integracao', n: '', est: 'Integração | Ônibus', h: ['05:43', '07:22', '08:02', '09:32', '10:37', '13:17', '16:17', '17:17', '18:47'] }, { tipo: 'dados', n: 'N', est: 'Bebedouro', h: ['06:02', '', '08:40', '10:00', '11:05', '13:45', '16:45', '18:00', '19:24'] },
+        { tipo: 'dados', n: 'N', est: 'Sururu de Capote', h: ['06:05', '', '08:43', '10:03', '11:08', '13:48', '16:48', '18:03', '19:27'] }, { tipo: 'dados', n: 'N', est: 'Goiabeira', h: ['06:11', '', '08:50', '10:09', '11:15', '13:55', '16:54', '18:10', '19:33'] },
+        { tipo: 'dados', n: 'N', est: 'Fernão Velho', h: ['06:15', '', '08:54', '10:13', '11:19', '13:59', '16:58', '18:15', '19:37'] }, { tipo: 'dados', n: 'N', est: 'ABC', h: ['06:19', '', '08:58', '10:17', '11:23', '14:03', '17:02', '18:19', '19:41'] },
+        { tipo: 'dados', n: 'N', est: 'Rio Novo', h: ['06:23', '', '09:03', '10:21', '11:28', '14:08', '17:06', '18:24', '19:45'] }, { tipo: 'dados', n: 'N', est: 'Satuba', h: ['06:27', '', '09:08', '10:25', '11:33', '14:13', '17:10', '18:29', '19:49'] },
+        { tipo: 'dados', n: 'N', est: 'Utinga', h: ['06:37', '', '09:20', '10:35', '11:45', '14:25', '17:20', '18:41', '19:59'] }, { tipo: 'dados', n: 'N', est: 'Gustavo Paiva', h: ['06:45', '', '09:30', '10:43', '11:55', '14:35', '17:28', '18:51', '20:07'] },
+        { tipo: 'dados', n: 'N', est: 'Rio Largo', h: ['06:49', '', '09:35', '10:47', '12:00', '14:40', '17:32', '18:56', '20:11'] }, { tipo: 'dados', n: 'N', est: 'Lourenço', h: ['06:53', '', '09:39', '10:51', '12:04', '14:44', '17:36', '19:00', '20:15'] }
+    ];
+    const headersSabDescida = ['', 'USI-01', 'USI-03 (Loco)', 'USI-05 (Loco)', 'USI-07', 'USI-09'];
+    const rodapeSabDescida = ['USI-11', 'USI-13', 'USI-15', 'USI-17', 'USI-19', 'USI-21'];
+    const dadosSabDescida = [
+        { tipo: 'dados', n: 'N', est: 'Lourenço', h: ['', '06:20', '07:17', '09:55', '12:20', '15:20'] }, { tipo: 'dados', n: 'N', est: 'Rio Largo', h: ['', '06:24', '07:21', '09:59', '12:24', '15:24'] },
+        { tipo: 'dados', n: 'N', est: 'Gustavo Paiva', h: ['', '06:28', '07:26', '10:04', '12:28', '15:28'] }, { tipo: 'dados', n: 'N', est: 'Utinga', h: ['', '06:36', '07:36', '10:14', '12:36', '15:36'] },
+        { tipo: 'dados', n: 'N', est: 'Satuba', h: ['', '06:46', '07:49', '10:26', '12:46', '15:46'] }, { tipo: 'dados', n: 'N', est: 'Rio Novo', h: ['', '06:50', '07:54', '10:31', '12:50', '15:50'] },
+        { tipo: 'dados', n: 'N', est: 'ABC', h: ['', '06:54', '07:59', '10:36', '12:54', '15:54'] }, { tipo: 'dados', n: 'N', est: 'Fernão Velho', h: ['', '06:58', '08:03', '10:40', '12:58', '15:58'] },
+        { tipo: 'dados', n: 'N', est: 'Goiabeira', h: ['', '07:01', '08:07', '10:44', '13:01', '16:01'] }, { tipo: 'dados', n: 'N', est: 'Sururu de Capote', h: ['', '07:07', '08:14', '10:51', '13:07', '16:07'] },
+        { tipo: 'dados', n: 'N', est: 'Bebedouro', h: ['', '07:10', '08:17', '10:54', '13:10', '16:10'] }, { tipo: 'integracao', n: '', est: 'Integração | Ônibus', h: ['', '07:11', '08:18', '10:55', '13:11', '16:11'] },
+        { tipo: 'dados', n: 'S', est: 'Bom Parto', h: ['', '07:35', '08:42', '11:15', '13:30', '16:30'] }, { tipo: 'dados', n: 'S', est: 'Mercado', h: ['', '07:40', '08:47', '11:20', '13:35', '16:35'] },
+        { tipo: 'dados', n: 'S', est: 'Maceió', h: ['06:35', '07:45', '08:52', '11:25', '13:40', '16:40'] }, { tipo: 'dados', n: 'S', est: 'Jaraguá', h: ['06:41', '07:51', '08:58', '11:31', '13:46', '16:46'] }
+    ];
+    const headersSabSubida = ['USG-12', 'USG-14', 'USG-16', 'USG-18', 'USG-20', 'USG-22'];
+    const rodapeSabSubida = ['USG-02', 'USG-04 (Loco)', 'USG-06 (Loco)', 'USG-08', 'USG-10', ''];
+    const dadosSabSubida = [
+        { tipo: 'dados', n: 'S', est: 'Jaraguá', h: ['06:45', '07:56', '10:30', '12:35', '16:10', '16:49'] }, { tipo: 'dados', n: 'S', est: 'Maceió', h: ['06:51', '08:01', '10:36', '12:41', '16:16', '16:55'] },
+        { tipo: 'dados', n: 'S', est: 'Mercado', h: ['06:56', '08:06', '10:41', '12:46', '16:21', ''] }, { tipo: 'dados', n: 'S', est: 'Bom Parto', h: ['07:01', '08:11', '10:46', '12:51', '16:26', ''] },
+        { tipo: 'integracao', n: '', est: 'Integração | Ônibus', h: ['07:02', '08:12', '10:47', '15:52', '16:27', ''] }, { tipo: 'dados', n: 'N', est: 'Bebedouro', h: ['07:25', '08:35', '11:10', '13:15', '16:50', ''] },
+        { tipo: 'dados', n: 'N', est: 'Sururu de Capote', h: ['07:28', '08:38', '11:13', '13:18', '16:53', ''] }, { tipo: 'dados', n: 'N', est: 'Goiabeira', h: ['07:34', '08:45', '11:20', '13:24', '16:59', ''] },
+        { tipo: 'dados', n: 'N', est: 'Fernão Velho', h: ['07:37', '08:49', '11:24', '13:27', '17:02', ''] }, { tipo: 'dados', n: 'N', est: 'ABC', h: ['07:41', '08:53', '11:28', '13:31', '17:06', ''] },
+        { tipo: 'dados', n: 'N', est: 'Rio Novo', h: ['07:45', '08:58', '11:33', '13:35', '17:10', ''] }, { tipo: 'dados', n: 'N', est: 'Satuba', h: ['07:49', '09:03', '11:38', '13:39', '17:14', ''] },
+        { tipo: 'dados', n: 'N', est: 'Utinga', h: ['07:59', '09:15', '11:50', '13:49', '17:24', ''] }, { tipo: 'dados', n: 'N', est: 'Gustavo Paiva', h: ['08:07', '09:25', '12:00', '13:57', '17:32', ''] },
+        { tipo: 'dados', n: 'N', est: 'Rio Largo', h: ['08:11', '09:30', '12:05', '14:01', '17:36', ''] }, { tipo: 'dados', n: 'N', est: 'Lourenço', h: ['08:15', '09:34', '12:09', '14:05', '17:40', ''] }
+    ];
+
+    function isSabado() {
+        if (simulatedDayType === 'sabado') return true;
+        if (simulatedDayType === 'semana') return false;
+        return dataRef.getDay() === 6;
+    }
+    function isDomingo() {
+        if (simulatedDayType) return false;
+        return dataRef.getDay() === 0;
+    }
+
+    function tabelasDoDia() {
+        if (isDomingo()) return [];
+        if (isSabado()) return [
+            { titulo: 'GRADE HORÁRIA - SÁBADO (DESCIDA)', headers: headersSabDescida, footer: rodapeSabDescida, dados: dadosSabDescida, isSabado: true },
+            { titulo: 'GRADE HORÁRIA - SÁBADO (SUBIDA)', headers: headersSabSubida, footer: rodapeSabSubida, dados: dadosSabSubida, isSabado: true }
+        ];
+        return [
+            { titulo: 'GRADE HORÁRIA - SEGUNDA A SEXTA (DESCIDA)', headers: headersDescida, footer: rodapeDescida, dados: dadosDescida, isSabado: false },
+            { titulo: 'GRADE HORÁRIA - SEGUNDA A SEXTA (SUBIDA)', headers: headersSubida, footer: rodapeSubida, dados: dadosSubida, isSabado: false }
+        ];
+    }
+
+    function inicializarTabelas() {
+        tabelasGlobais = tabelasDoDia();
+        renderizarTabelas(tabelasGlobais);
+        atualizarCoresTabelas(tabelasGlobais);
+        atualizarMapa();
+    }
+
+    function corCabecalho(h, isSab) {
+        const nome = h.replace(' (Loco)', '');
+        let color = h.includes('(Loco)') ? '#00ff00' : (h === '' ? '#fff' : '#ff9900');
+        const amarelasSemana = ['USI-01', 'USI-05', 'USI-11', 'USI-15', 'USG-02', 'USG-06', 'USG-12', 'USG-16'];
+        const amarelasSabado = ['USI-01', 'USI-07', 'USI-09', 'USG-02', 'USG-08', 'USG-10'];
+        if ((isSab ? amarelasSabado : amarelasSemana).includes(nome)) color = '#ffff00';
+        return color;
+    }
+
+    function renderizarTabelas(tabelas) {
+        const container = document.getElementById('containerGrades');
+        container.innerHTML = '';
+        if (tabelas.length === 0) {
+            container.innerHTML = "<div class='card' style='text-align:center; padding:30px; color:#666;'>Não há grade horária programada para o dia selecionado (Domingo).</div>";
+            return;
+        }
+        tabelas.forEach((tabela, ti) => {
+            const divCard = document.createElement('div'); divCard.className = 'card'; divCard.style.padding = '0'; divCard.style.background = '#333';
+            let html = `<div class="grade-title">${tabela.titulo}</div><div class="table-container"><table class="grade"><thead><tr><th style="color: #fff;">LINHA</th><th style="color: #fff;">ESTAÇÃO</th>
+                ${tabela.headers.map(h => `<th style="color: ${corCabecalho(h, tabela.isSabado)};">${h.replace(' (Loco)', '<br><span style="font-size:9px;">(Loco)</span>')}</th>`).join('')}</tr></thead><tbody>`;
+            let rowspans = {}; let i = 0;
+            while (i < tabela.dados.length) {
+                if (tabela.dados[i].tipo === 'dados') {
+                    const tipo = tabela.dados[i].n; let j = i;
+                    while (j < tabela.dados.length && tabela.dados[j].tipo === 'dados' && tabela.dados[j].n === tipo) j++;
+                    rowspans[i] = j - i; i = j;
+                } else { i++; }
+            }
+            tabela.dados.forEach((row, r) => {
+                if (row.tipo === 'integracao') html += `<tr class="integracao-row"><td colspan="2" style="text-align: center !important; padding-left: 0 !important;">${row.est}</td>${row.h.map(h => `<td>${h}</td>`).join('')}</tr>`;
+                else {
+                    html += `<tr>`;
+                    if (rowspans[r]) html += `<td class="linha-${row.n}" rowspan="${rowspans[r]}">${row.n === 'N' ? 'NORTE' : 'SUL'}</td>`;
+                    html += `<td class="estacao">${row.est}</td>`;
+                    row.h.forEach((hora, c) => { html += `<td id="cell-${ti}-${r}-${c}">${hora}</td>`; });
+                    html += `</tr>`;
+                }
+            });
+            html += `</tbody><tfoot><tr><td></td><td style="text-align: center !important; padding-left: 0 !important; color: #fff;">ESTAÇÃO</td>
+                ${tabela.footer.map(f => `<td style="color: ${corCabecalho(f, tabela.isSabado)};">${f.replace(' (Loco)', '<br><span style="font-size:9px;">(Loco)</span>')}</td>`).join('')}</tr></tfoot></table></div>`;
+            divCard.innerHTML = html; container.appendChild(divCard);
+        });
+    }
+
+    function getColorForColumn(colName, isSab) {
+        if (isSab) {
+            if (['USI-01', 'USG-02', 'USI-07', 'USG-08', 'USI-09', 'USG-10'].includes(colName)) return 'Y';
+            if (['USI-03', 'USG-04', 'USI-05', 'USG-06'].includes(colName)) return 'G';
+            if (['USI-11', 'USG-12', 'USI-13', 'USG-14', 'USI-15', 'USG-16', 'USI-17', 'USG-18', 'USI-19', 'USG-20', 'USI-21', 'USG-22'].includes(colName)) return 'O';
+        } else {
+            if (['USI-01', 'USG-02', 'USI-05', 'USG-06', 'USI-11', 'USG-12', 'USI-15', 'USG-16'].includes(colName)) return 'Y';
+            if (['USI-03', 'USG-04', 'USI-07', 'USG-08', 'USI-09', 'USG-10', 'USI-13', 'USG-14'].includes(colName)) return 'G';
+            if (['USI-17', 'USG-18', 'USI-19', 'USG-20', 'USI-21', 'USG-22', 'USI-23', 'USG-24', 'USI-25', 'USG-26', 'USI-27', 'USG-28', 'USI-29', 'USG-30', 'USI-31', 'USG-32', 'USI-33', 'USG-34'].includes(colName)) return 'O';
+        }
+        return null;
+    }
+
+    function atualizarCoresTabelas(tabelas) {
+        if (!tabelas || tabelas.length === 0) return;
+        const agora = getAgora(); const nowMins = agora.getHours() * 60 + agora.getMinutes() + agora.getSeconds() / 60;
+        posicoesAtivas = {};
+        primeirasCelulas = {};
+        estacoesDestaque = {};
+        tabelas.forEach((tabela, ti) => {
+            tabela.dados.forEach((row, r) => {
+                if (row.tipo !== 'dados') return;
+                row.h.forEach((h, c) => {
+                    const el = document.getElementById(`cell-${ti}-${r}-${c}`);
+                    if (el) { el.style.backgroundColor = ''; el.style.color = ''; el.style.fontWeight = ''; el.style.textDecoration = ''; }
+                });
+            });
+        });
+        if (isDomingo()) return;
+        const isSab = isSabado(); const bgColors = { Y: '255, 255, 0', G: '0, 255, 0', O: '255, 153, 0' };
+        const hexColors = { Y: '#ffff00', G: '#00ff00', O: '#ff9900' };
+        let allCells = [];
+        tabelas.forEach((tabela, ti) => {
+            const isSubida = tabela.titulo.includes('SUBIDA');
+            for (let c = 0; c < tabela.headers.length; c++) {
+                const topName = (tabela.headers[c] || '').replace(' (Loco)', '').trim();
+                const botName = (tabela.footer[c] || '').replace(' (Loco)', '').trim();
+                tabela.dados.forEach((row, r) => {
+                    if (row.tipo !== 'dados' || !row.h[c]) return;
+                    const timeMins = Number(row.h[c].split(':')[0]) * 60 + Number(row.h[c].split(':')[1]);
+                    let targetName = !isSubida ? ((row.n === 'N') ? topName : botName) : ((row.n === 'S') ? topName : botName);
+                    if (!targetName) return;
+                    const color = getColorForColumn(targetName, isSab);
+                    if (!color) return;
+                    allCells.push({ color, timeMins, timeStr: row.h[c], ti, r, c, n: row.n, est: row.est, tripName: targetName });
+                });
+            }
+        });
+        ['Y', 'G', 'O'].forEach(color => {
+            const cells = allCells.filter(c => c.color === color).sort((a, b) => a.timeMins - b.timeMins);
+            if (cells.length === 0) return;
+            const first = cells[0]; const last = cells[cells.length - 1];
+            primeirasCelulas[`${color}_${first.n}`] = first;
+            let activeCell = null; let isStruck = false;
+            if (nowMins < first.timeMins - 10) return;
+            else if (nowMins >= last.timeMins) { activeCell = last; isStruck = true; } 
+            else if (nowMins < first.timeMins) activeCell = first;
+            else { for (let i = 0; i < cells.length - 1; i++) { if (nowMins >= cells[i].timeMins && nowMins < cells[i+1].timeMins) { activeCell = (nowMins < (cells[i].timeMins + (cells[i+1].timeMins - cells[i].timeMins) / 2)) ? cells[i] : cells[i+1]; break; } } }
+            let currentCell = null, nextCell = null, progress = 0;
+            if (nowMins < first.timeMins) { currentCell = first; nextCell = first; progress = 0; } 
+            else if (nowMins >= last.timeMins) { currentCell = last; nextCell = last; progress = 1; } 
+            else { for (let i = 0; i < cells.length - 1; i++) { if (nowMins >= cells[i].timeMins && nowMins < cells[i+1].timeMins) { currentCell = cells[i]; nextCell = cells[i+1]; progress = (nowMins - currentCell.timeMins) / (nextCell.timeMins - currentCell.timeMins); break; } } }
+            if (activeCell) {
+                posicoesAtivas[`${color}_${activeCell.n}`] = { activeCell, currentCell, nextCell, progress, color, region: activeCell.n };
+                const el = document.getElementById(`cell-${activeCell.ti}-${activeCell.r}-${activeCell.c}`);
+                if (el) {
+                    el.style.backgroundColor = `rgba(${bgColors[color]}, 1)`; el.style.color = '#000'; el.style.fontWeight = 'bold';
+                    if (isStruck) el.style.textDecoration = 'line-through';
+                }
+                const stationCode = MAP_NOMES[activeCell.est];
+                if (stationCode) {
+                    if (!estacoesDestaque[stationCode]) estacoesDestaque[stationCode] = [];
+                    estacoesDestaque[stationCode].push(hexColors[color]);
+                }
+            }
+        });
+    }
+
+    // ==========================================
+    // MAPA: GEOMETRIA ÚNICA (estações, paralelas, galpões e veículos usam a mesma régua)
+    // ==========================================
+    const EST_N = ["CLA", "CRL", "CGP", "CUT", "CWT", "CRN", "CAB", "CFV", "CGO", "CSC", "CBW"];
+    const EST_S = ["CBP", "CME", "CMA", "CJK"];
+    // Estações com linha paralela de transpasso (quem espera vai para ela; quem se move fica na principal)
+    const PARALELA_TRANSPASSO = { CLA: 'LC', CWT: '', CBW: '' };
+    // Galpões: vagas na ordem em que aparecem
+    const GALPOES = { CWT: { nome: 'Oficina CWT', vagas: ['Dique', 'Plana'] }, CMA: { nome: 'Galpão CFN', vagas: ['Dique', 'Plana'] } };
+    let GEO = null;
+    function calcGeo() {
+        const mob = window.matchMedia('(max-width: 800px)').matches;
+        GEO = mob
+            ? { mob, p0N: 17, p1N: 84, p0S: 10, p1S: 88, yt: 156, yp: 184, dyE: 26, pw: 13, dg: 9, gw: 26, gTop: 86, gH: 44, shedW: 30 }
+            : { mob, p0N: 9, p1N: 93, p0S: 8, p1S: 90, yt: 170, yp: 206, dyE: 30, pw: 32, dg: 16, gw: 50, gTop: 40, gH: 74, shedW: 58 };
+        return GEO;
+    }
+    function pctEst(regiao, i) {
+        const g = GEO || calcGeo(), n = regiao === 'N' ? EST_N.length : EST_S.length;
+        const p0 = regiao === 'N' ? g.p0N : g.p0S, p1 = regiao === 'N' ? g.p1N : g.p1S;
+        return p0 + i * (p1 - p0) / (n - 1);
+    }
+    function pctDe(regiao, cod) { const i = (regiao === 'N' ? EST_N : EST_S).indexOf(cod); return i < 0 ? null : pctEst(regiao, i); }
+    function xc(pct, px) { return `calc(${pct.toFixed(3)}% + ${Math.round(px)}px)`; }
+    // Linha paralela centrada na estação, com AMV (diagonal) em cada ponta
+    function htmlParalela(pct, y, extra) {
+        const g = GEO, cls = extra ? ' extra' : '';
+        const dy = y - g.yt, len = Math.sqrt(g.dg * g.dg + dy * dy), ang = Math.atan2(dy, g.dg) * 180 / Math.PI;
+        return `<div class="trilho${cls}" style="left:${xc(pct, -g.pw)}; width:${2 * g.pw}px; top:${y}px;"></div>` +
+            `<div class="amv${cls}" style="left:${xc(pct, -g.pw - g.dg)}; top:${g.yt}px; width:${len}px; transform:rotate(${ang}deg);"></div>` +
+            `<div class="amv${cls}" style="left:${xc(pct, g.pw)}; top:${y}px; width:${len}px; transform:rotate(${-ang}deg);"></div>`;
+    }
+    function htmlNomeParalela(pct, y, nome, extra) {
+        if (!nome) return '';
+        // no celular o nome vai à esquerda da linha (à direita não cabe)
+        const pos = GEO.mob ? `left:${xc(pct, -GEO.pw - GEO.dg - 4)}; transform:translateX(-100%);` : `left:${xc(pct, GEO.pw + GEO.dg + 4)};`;
+        return `<span class="nome-paralela${extra ? ' extra' : ''}" style="${pos} top:${y - 6}px;">${escapeHtml(nome)}</span>`;
+    }
+    // Galpão centrado na estação; cada vaga tem seu ramal descendo até a linha principal
+    function larguraGalpao(n) { return n * GEO.gw + 6; }
+    function xVaga(pct, n, k) { const W = larguraGalpao(n); return xc(pct, -W / 2 + 3 + k * GEO.gw + GEO.gw / 2); }
+    function htmlGalpao(pct, cfg) {
+        const g = GEO, n = cfg.vagas.length, W = larguraGalpao(n);
+        let h = `<span class="galpao-nome" style="left:${xc(pct, 0)}; top:${g.gTop - 28}px;">${escapeHtml(cfg.nome)}</span>`;
+        h += `<div class="galpao-telhado" style="left:${xc(pct, -W / 2)}; width:${W}px; top:${g.gTop - 12}px;"></div>`;
+        h += `<div class="galpao" style="left:${xc(pct, -W / 2)}; width:${W}px; top:${g.gTop}px; height:${g.gH}px;">` + cfg.vagas.map(v => `<div class="galpao-vaga"><span>${escapeHtml(v)}</span></div>`).join('') + `</div>`;
+        cfg.vagas.forEach((v, k) => { h += `<div class="ramal" style="left:${xVaga(pct, n, k)}; top:${g.gTop + g.gH}px; height:${g.yt - 6 - g.gTop - g.gH}px;"></div>`; });
+        return h;
+    }
+    function renderizarMapaEstatico() {
+        const g = calcGeo();
+        let norte = '', sul = '';
+        // 1ª tenda: fim da linha, à esquerda da CLA
+        norte += `<span class="galpao-nome" style="left:${g.shedW / 2}px; top:${g.yt - 70}px;">1ª tenda</span>`;
+        norte += `<div class="galpao-telhado" style="left:0; width:${g.shedW}px; top:${g.yt - 56}px;"></div>`;
+        norte += `<div class="galpao" style="left:0; width:${g.shedW}px; top:${g.yt - 44}px; height:${g.mob ? 54 : 62}px;"></div>`;
+        norte += `<div class="para-choque" style="left:3px; top:${g.yt}px;"></div>`;
+        const fimN = g.pw + g.dg + 18;
+        norte += `<div class="trilho" style="left:0; width:${xc(pctEst('N', EST_N.length - 1), fimN)}; top:${g.yt}px;"></div>`;
+        norte += `<div class="para-choque" style="left:${xc(pctEst('N', EST_N.length - 1), fimN)}; top:${g.yt}px;"></div>`;
+        Object.keys(PARALELA_TRANSPASSO).forEach(cod => {
+            const pct = pctDe('N', cod);
+            norte += htmlParalela(pct, g.yp, false);
+            if (PARALELA_TRANSPASSO[cod]) norte += `<span class="nome-paralela" style="left:${xc(pct, 0)}; top:${g.yp + 9}px; transform:translateX(-50%);">${PARALELA_TRANSPASSO[cod]}</span>`;
+        });
+        norte += htmlGalpao(pctDe('N', 'CWT'), GALPOES.CWT);
+        const spansN = EST_N.map((e, i) => `<span id="label-${e}" style="left:${pctEst('N', i).toFixed(3)}%;">${e}</span>`).join('');
+        // Sul: linha principal, galpão CFN e linha G (sempre); linhas extras entram em #extrasSul quando o cenário citar
+        sul += `<div class="trilho" style="left:${xc(pctEst('S', 0), -18)}; right:0; top:${g.yt}px;"></div>`;
+        const pCMA = pctDe('S', 'CMA');
+        sul += htmlParalela(pCMA, g.yp, false) + htmlNomeParalela(pCMA, g.yp, 'Linha G', false);
+        sul += htmlGalpao(pCMA, GALPOES.CMA);
+        const spansS = EST_S.map((e, i) => `<span id="label-${e}" style="left:${pctEst('S', i).toFixed(3)}%;">${e}</span>`).join('');
+        extrasSulChave = '';
+        return `<div class="mapa-esquematico"><div class="mapa-trilhos">
+            <div class="mapa-trilho-norte">${norte}<div class="mapa-estacoes">${spansN}</div><div class="camada-veic" id="veicNorte"></div></div>
+            <div class="bus-integracao"><span style="top:${g.yt - (g.mob ? 30 : 42)}px;">🚌</span></div>
+            <div class="mapa-trilho-sul">${sul}<div id="extrasSul"></div><div class="mapa-estacoes">${spansS}</div><div class="camada-veic" id="veicSul"></div></div>
+        </div></div>`;
+    }
+    let extrasSulChave = '';
+    // Redesenha o mapa ao mudar de celular para computador (ou girar a tela)
+    let timerResizeMapa = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(timerResizeMapa);
+        timerResizeMapa = setTimeout(() => {
+            const mob = window.matchMedia('(max-width: 800px)').matches;
+            if (GEO && GEO.mob === mob) return;
+            const c = document.getElementById('containerMapa'); if (!c) return;
+            c.innerHTML = renderizarMapaEstatico(); atualizarMapa();
+        }, 250);
+    });
+
+    function toMinsGlobal(h) { if (!h) return null; return Number(h.split(':')[0]) * 60 + Number(h.split(':')[1]); }
+
+    const RE_ENTRA_CORRETIVA = /\((\d{1,2}:\d{2})\)[^\n]*?\bentrar\b[^\n]*?(?:corretiv|dique|manuten|oficina)/i;
+
+    function ehLinhaCorretiva(l) {
+        if (!l) return false;
+        if (!/corretiv|manuten[çc]/i.test(l)) return false;
+        if (/\bentrar\b|in[ií]cio\s+d|\bseguir\b/i.test(l)) return false;
+        return true;
+    }
+
+    function parseTransicoes(txt) {
+        const r = { corretivaInicial: false, entraEm: null, liberaEm: null, trip: null };
+        if (!txt) return r;
+        txt.split('\n').forEach(l => {
+            const mEntra = l.match(RE_ENTRA_CORRETIVA);
+            if (mEntra) { r.entraEm = toMinsGlobal(mEntra[1]); return; }
+            if (ehLinhaCorretiva(l)) r.corretivaInicial = true;
+            const mLib = l.match(/liberad[oa][^\n]*?(\d{1,2}:\d{2})/i) || l.match(/(\d{1,2}:\d{2})\)?[^\n]*?liberad[oa]/i);
+            if (mLib) r.liberaEm = toMinsGlobal(mLib[1]);
+            if (/fazendo|entrar\s+em\s+opera|liberad/i.test(l)) {
+                const mTrip = l.match(/(US[GI]-\d{2})/i);
+                if (mTrip) r.trip = mTrip[1].toUpperCase();
+            }
+        });
+        return r;
+    }
+
+    function getTripStartMins(trip) {
+        if (!trip) return null;
+        let min = null;
+        tabelasGlobais.forEach(tabela => {
+            const isSubida = tabela.titulo.includes('SUBIDA');
+            for (let c = 0; c < tabela.headers.length; c++) {
+                const topName = (tabela.headers[c] || '').replace(' (Loco)', '').trim();
+                const botName = (tabela.footer[c] || '').replace(' (Loco)', '').trim();
+                tabela.dados.forEach(row => {
+                    if (row.tipo !== 'dados' || !row.h[c]) return;
+                    const nome = !isSubida ? ((row.n === 'N') ? topName : botName) : ((row.n === 'S') ? topName : botName);
+                    if (nome !== trip) return;
+                    const t = toMinsGlobal(row.h[c]);
+                    if (min === null || t < min) min = t;
+                });
+            }
+        });
+        return min;
+    }
+
+    // Onde e quando começa uma viagem (ex.: USG-30 → Jaraguá às 16:00)
+    function getTripInicio(trip) {
+        if (!trip) return null;
+        let ini = null;
+        tabelasGlobais.forEach((tabela, ti) => {
+            const isSubida = tabela.titulo.includes('SUBIDA');
+            for (let c = 0; c < tabela.headers.length; c++) {
+                const topName = (tabela.headers[c] || '').replace(' (Loco)', '').trim();
+                const botName = (tabela.footer[c] || '').replace(' (Loco)', '').trim();
+                tabela.dados.forEach(row => {
+                    if (row.tipo !== 'dados' || !row.h[c]) return;
+                    const nome = !isSubida ? ((row.n === 'N') ? topName : botName) : ((row.n === 'S') ? topName : botName);
+                    if (nome !== trip) return;
+                    const t = toMinsGlobal(row.h[c]);
+                    if (!ini || t < ini.mins) ini = { mins: t, est: MAP_NOMES[row.est], ti };
+                });
+            }
+        });
+        return ini;
+    }
+
+    function getEstadoPrograma(v) {
+        const txt = statusTrens[v] || '';
+        const agora = getAgora();
+        const nowMins = agora.getHours() * 60 + agora.getMinutes() + agora.getSeconds() / 60;
+        const mRev = txt.match(/entre\s*(\d{1,2}:\d{2})\s*e\s*(\d{1,2}:\d{2})/i);
+        if (mRev && nowMins >= toMinsGlobal(mRev[1]) && nowMins < toMinsGlobal(mRev[2])) return 'revisao';
+        const t = parseTransicoes(txt);
+        let emCorretiva = t.corretivaInicial || t.liberaEm !== null;
+        let liberado = false;
+        if (t.liberaEm !== null && nowMins >= t.liberaEm) { emCorretiva = false; liberado = true; }
+        if (t.entraEm !== null && nowMins >= t.entraEm) { emCorretiva = true; liberado = false; }
+        // Revisão SEM horário (ex.: "Revisão na linha do meio (linha E).") e sem "Operação normal":
+        // fica no ponto da revisão até a hora da liberação (se houver) — depois disso segue para a operação
+        const revSemHora = !mRev && /revis[ãa]o/i.test(txt) && !/opera[çc][ãa]o\s+normal/i.test(txt);
+        if (emCorretiva) return (revSemHora && !t.corretivaInicial && !(t.entraEm !== null && nowMins >= t.entraEm)) ? 'revisao' : 'corretiva';
+        if (revSemHora && !liberado) return 'revisao';
+        if (liberado) {
+            const inicioViagem = getTripStartMins(t.trip);
+            if (inicioViagem !== null && nowMins < inicioViagem) return 'espera';
+        }
+        return 'operando';
+    }
+
+    function getEstadoVeiculo(v) {
+        if (simulatedTime && !cenarioSimulado[v]) return 'corretiva';
+        return getEstadoPrograma(v);
+    }
+
+    function isInShop(v) { return getEstadoVeiculo(v) !== 'operando'; }
+
+    function getIconesCard(v) {
+        const base = iconesBase[v] || '';
+        const t = parseTransicoes(statusTrens[v] || '');
+        if (t.entraEm === null && t.liberaEm === null) return base;
+        const estado = getEstadoPrograma(v);
+        if (estado === 'revisao') return base;
+        const semEngrenagem = base.replace(/⚙️?/g, '');
+        return estado === 'corretiva' ? '⚙️' + semEngrenagem : semEngrenagem;
+    }
+
+    function getTempoRestanteRevisao(v) {
+        const txt = statusTrens[v] || '';
+        const agora = getAgora();
+        const nowMins = agora.getHours() * 60 + agora.getMinutes() + agora.getSeconds() / 60;
+        let matchRev = txt.match(/entre\s*(\d{1,2}:\d{2})\s*e\s*(\d{1,2}:\d{2})/i);
+        if (!matchRev) return null;
+        const inicioMins = toMinsGlobal(matchRev[1]), fimMins = toMinsGlobal(matchRev[2]);
+        if (nowMins < inicioMins || nowMins >= fimMins) return null;
+        return fimMins - nowMins;
+    }
+
+    function getTrilhaVeiculo(v) {
+        if (veiculosRegioes[v] === 'S') return { cor: 'O', explicita: true };
+        const txt = statusTrens[v] || '';
+        const isSab = isSabado();
+        let codigo = parseTransicoes(txt).trip;
+        if (!codigo) { const m = txt.match(/opera[çc][ãa]o[^\n]*?\b(US[GI]-\d{2})\b/i); if (m) codigo = m[1].toUpperCase(); }
+        if (!codigo) { const m = txt.match(/\b(US[GI]-\d{2})\b/i); if (m) codigo = m[1].toUpperCase(); }
+        if (codigo) {
+            const cor = getColorForColumn(codigo, isSab);
+            if (cor === 'Y' || cor === 'G') return { cor, explicita: true };
+        }
+        return { cor: (v === 'Loco' ? 'G' : 'Y'), explicita: false };
+    }
+
+    function resolverTrilhasNorte() {
+        const res = {};
+        const ativos = ['06', '08', 'Loco'].filter(v => !isInShop(v));
+        ativos.forEach(v => { res[v] = getTrilhaVeiculo(v); });
+        const series = { Y: [], G: [] };
+        ativos.forEach(v => {
+            if (res[v].cor === 'Y' || res[v].cor === 'G') series[res[v].cor].push(v);
+            else series.Y.push(v);
+        });
+        ['Y', 'G'].forEach(cor => {
+            series[cor].sort((a, b) => (res[b].explicita ? 1 : 0) - (res[a].explicita ? 1 : 0));
+            if (series[cor].length > 1) {
+                for (let i = 1; i < series[cor].length; i++) {
+                    const v = series[cor][i];
+                    res[v].cor = cor === 'Y' ? 'G' : 'Y';
+                }
+            }
+        });
+        return res;
+    }
+
+    // Onde o veículo parado (corretiva/revisão) fica, lendo o texto do cenário.
+    // tipo: 'tenda' (1ª tenda) | 'par' (paralela: LC na CLA, linha G na CMA) | 'vaga' (galpão) | 'extra' (linha E, F... na CMA) | 'linha' (parado na principal)
+    function pontoDaLinha(l, isSouth) {
+        if (!l) return null;
+        if (isSouth) {
+            if (/dique[^\n]*CFN|CFN[^\n]*dique/i.test(l)) return { est: 'CMA', tipo: 'vaga', vaga: 0 };
+            if (/plana[^\n]*CFN|CFN[^\n]*plana/i.test(l)) return { est: 'CMA', tipo: 'vaga', vaga: 1 };
+            const mL = l.match(/\blinha\s+([A-Z])\b/i);
+            if (mL) { const L = mL[1].toUpperCase(); return L === 'G' ? { est: 'CMA', tipo: 'par' } : { est: 'CMA', tipo: 'extra', nome: 'Linha ' + L }; }
+            if (/\bCFN\b/i.test(l)) return { est: 'CMA', tipo: 'vaga', vaga: 0 };
+            if (/\bCME\b|mercado/i.test(l)) return { est: 'CME', tipo: 'linha' };
+            if (/\bCBP\b|bom\s*parto/i.test(l)) return { est: 'CBP', tipo: 'linha' };
+            if (/\bCJK\b|jaragu/i.test(l)) return { est: 'CJK', tipo: 'linha' };
+            if (/\b(CMA|CBTU)\b|central|macei[oó]/i.test(l)) return { est: 'CMA', tipo: 'par' };
+            return null;
+        }
+        if (/\b1\s*[ªa°º]?\s*t(enda)?\b|tenda/i.test(l)) return { est: 'CLA', tipo: 'tenda' };
+        if (/\bLC\b|castelo/i.test(l)) return { est: 'CLA', tipo: 'par' };
+        if (/\bCWT\b|satuba/i.test(l)) return { est: 'CWT', tipo: 'vaga', vaga: /plana/i.test(l) ? 1 : 0 };
+        if (/\bCBW\b|bebedouro/i.test(l)) return { est: 'CBW', tipo: 'linha' };
+        if (/\bCLA\b|louren/i.test(l)) return { est: 'CLA', tipo: 'tenda' };
+        return null;
+    }
+    function pontoParado(v) {
+        const isSouth = (veiculosRegioes[v] === 'S');
+        const fallback = isSouth ? { est: 'CMA', tipo: 'par' } : { est: 'CLA', tipo: 'tenda' };
+        const txt = statusTrens[v] || '';
+        if (!txt) return fallback;
+        const linhas = txt.split('\n').map(l => l.trim()).filter(l => l);
+        const estado = getEstadoVeiculo(v);
+        const linhaRevisao = linhas.find(l => /revis[ãa]o/i.test(l));
+        const linhaCorretiva = linhas.find(l => ehLinhaCorretiva(l));
+        const linhaEntrada = linhas.find(l => RE_ENTRA_CORRETIVA.test(l));
+        const candidatas = (estado === 'revisao') ? [linhaRevisao, linhaCorretiva, linhaEntrada] : [linhaCorretiva, linhaEntrada, linhaRevisao];
+        for (const linha of candidatas) { const p = pontoDaLinha(linha, isSouth); if (p) return p; }
+        return fallback;
+    }
+
+    // Siglas das estações no mapa: acendem na MESMA cor e no MESMO momento da célula iluminada na grade
+    // (amarelo e verde = veículos do Norte, laranja = veículo do Sul) e apagam junto com ela.
+    function pintarEstacoesMapa() {
+        document.querySelectorAll('.mapa-estacoes span[id^="label-"]').forEach(el => {
+            const cods = estacoesDestaque[el.id.replace('label-', '')] || [];
+            if (!cods.length) {
+                if (el.dataset.aceso) { el.style.color = ''; el.style.fontWeight = ''; el.style.textShadow = ''; el.style.borderBottom = ''; delete el.dataset.aceso; }
+                return;
+            }
+            const chave = cods.join(',');
+            if (el.dataset.aceso === chave) return;
+            el.dataset.aceso = chave;
+            el.style.color = cods[0];
+            el.style.fontWeight = '900';
+            el.style.textShadow = `0 0 6px ${cods[0]}`;
+            // duas cores na mesma estação (ex.: amarelo e verde se cruzando): a segunda vira um sublinhado
+            el.style.borderBottom = cods[1] ? `3px solid ${cods[1]}` : '';
+        });
+    }
+
+    function htmlVeiculo(it, left, top, z) {
+        const v = it.v, isLoco = v === 'Loco';
+        const naOficina = it.estado !== 'operando';
+        const marker = getMarcadorVlt(v, it.isSubida, naOficina);
+        let icone = it.estado === 'corretiva' ? '🛠️' : (it.estado === 'revisao' ? '👨🏼‍🔧' : '');
+        const badgeHtml = icone ? `<span class="badge-oficina badge-esq" style="animation-delay: ${getAnimDelay()}s;">${icone}</span>` : '';
+        let cd = '';
+        if (it.estado === 'revisao') {
+            const t = getTempoRestanteRevisao(v);
+            if (t !== null && t > 0) cd = t <= 5
+                ? `<span class="countdown countdown-${it.lado}" style="color:#000; background-color:#ffff00; border-color:#ffff00; animation: piscar 0.5s infinite;">Conclusão: ${Math.ceil(t)}m</span>`
+                : `<span class="countdown countdown-${it.lado}" style="color:${CORES_VLT[v]}; border-color:${CORES_VLT[v]};">${formatCountdown(t)}</span>`;
+        } else if (it.espera) {
+            cd = `<span class="countdown countdown-${it.lado}" style="color:${CORES_VLT[v]}; border-color:${CORES_VLT[v]};">⏱ ${formatCountdown(it.espera)}</span>`;
+        }
+        const virar = (naOficina || !it.isSubida) ? 'transform: scaleX(-1);' : '';
+        return `<div class="veic${it.tipo === 'vaga' ? ' na-vaga' : ''}" style="left:${left}; top:${top}px; z-index:${z};">
+            <div class="trem-wrapper"><span class="trem-icone ${isLoco ? 'loco-icon' : ''}" style="${virar}">${isLoco ? '🚂' : '🚄'}</span>${marker}${badgeHtml}</div>${cd}</div>`;
+    }
+
+    function atualizarMapa() {
+        pintarEstacoesMapa();
+        const camN = document.getElementById('veicNorte'), camS = document.getElementById('veicSul');
+        if (!camN || !camS) return;
+        const g = GEO || calcGeo();
+        const veiculos = ['04', '06', '07', '08', 'Loco'];
+        const trilhasNorte = resolverTrilhasNorte();
+        const itens = [];
+
+        const agoraT = getAgora();
+        const nowT = agoraT.getHours() * 60 + agoraT.getMinutes() + agoraT.getSeconds() / 60;
+        // 1) Parados (corretiva / revisão): no ponto citado no cenário.
+        //    Liberado esperando a 1ª viagem: fica no ponto até 15 min antes; depois vai para a estação de partida da viagem (⏱)
+        veiculos.forEach(v => {
+            const estado = getEstadoVeiculo(v);
+            if (estado === 'operando') return;
+            if (estado === 'espera') {
+                const ini = getTripInicio(parseTransicoes(statusTrens[v] || '').trip);
+                if (ini && ini.est && nowT >= ini.mins - 15) {
+                    itens.push({ v, regiao: veiculosRegioes[v], estado: 'operando', est: ini.est, tipo: 'linha', isSubida: ini.ti === 1, espera: Math.max(0, ini.mins - nowT) || null });
+                    return;
+                }
+                const p = pontoParado(v);
+                itens.push(Object.assign({ v, regiao: veiculosRegioes[v], estado, isSubida: false, espera: ini ? ini.mins - nowT : null }, p));
+                return;
+            }
+            const p = pontoParado(v);
+            itens.push(Object.assign({ v, regiao: veiculosRegioes[v], estado, isSubida: false, espera: null }, p));
+        });
+
+        // 2) Em operação: na estação da célula iluminada na grade
+        veiculos.forEach(v => {
+            if (getEstadoVeiculo(v) !== 'operando') return;
+            const regiao = veiculosRegioes[v], isNorte = regiao === 'N';
+            const trilhaCor = isNorte ? (trilhasNorte[v] ? trilhasNorte[v].cor : 'Y') : 'O';
+            let pos = posicoesAtivas[`${trilhaCor}_${regiao}`];
+            // antes da 1ª viagem do dia: espera na estação de partida dessa viagem (não "pega carona" no outro veículo)
+            const primeira = primeirasCelulas[`${trilhaCor}_${regiao}`];
+            if (!pos && primeira && nowT < primeira.timeMins) {
+                itens.push({ v, regiao, estado: 'operando', est: MAP_NOMES[primeira.est], tipo: 'linha', isSubida: primeira.ti === 1, espera: primeira.timeMins - nowT });
+                return;
+            }
+            if (!pos) for (let c of ['Y', 'G', 'O']) { if (posicoesAtivas[`${c}_${regiao}`]) { pos = posicoesAtivas[`${c}_${regiao}`]; break; } }
+            if (!pos || !pos.activeCell) return;
+            const cod = MAP_NOMES[pos.activeCell.est];
+            if ((isNorte ? EST_N : EST_S).indexOf(cod) < 0) return;
+            const cC = pos.currentCell, nC = pos.nextCell;
+            let espera = null;
+            if (cC && nowT < cC.timeMins) espera = cC.timeMins - nowT;
+            else if (cC && nC && cC !== nC && MAP_NOMES[cC.est] === MAP_NOMES[nC.est] && nowT < nC.timeMins) espera = nC.timeMins - nowT;
+            itens.push({ v, regiao, estado: 'operando', est: cod, tipo: 'linha', isSubida: pos.activeCell.ti === 1, espera: (espera !== null && espera > 0) ? espera : null });
+        });
+
+        // 3) Dois na mesma estação: em CLA/CWT/CBW quem espera vai para a paralela (se estiver livre); quem se move fica na principal
+        const porEst = {};
+        itens.filter(it => it.tipo === 'linha').forEach(it => { const k = it.regiao + it.est; (porEst[k] = porEst[k] || []).push(it); });
+        Object.values(porEst).forEach(arr => {
+            if (arr.length < 2) return;
+            const cod = arr[0].est;
+            if (cod in PARALELA_TRANSPASSO && !itens.some(o => o.est === cod && o.tipo === 'par')) {
+                arr.sort((a, b) => (b.espera ? 1 : 0) - (a.espera ? 1 : 0));
+                arr[0].tipo = 'par';
+            }
+        });
+
+        // 4) Linhas extras da CMA (linha E, F...): só aparecem enquanto houver veículo nelas
+        const extras = [...new Set(itens.filter(it => it.tipo === 'extra').map(it => it.nome))].sort();
+        const chave = extras.join('|');
+        if (chave !== extrasSulChave) {
+            extrasSulChave = chave;
+            const pCMA = pctDe('S', 'CMA');
+            document.getElementById('extrasSul').innerHTML = extras.map((nome, k) => {
+                const y = g.yp + (k + 1) * g.dyE;
+                return htmlParalela(pCMA, y, true) + htmlNomeParalela(pCMA, y, nome, true);
+            }).join('');
+        }
+
+        // 5) Posição de cada um; quem cai no mesmo ponto usa a opção C (o de trás sobe e vai para o lado)
+        const ocupados = {};
+        let htmlN = '', htmlS = '';
+        itens.forEach(it => {
+            const pct = pctDe(it.regiao, it.est);
+            if (pct === null) return;
+            let dx = 0, y = g.yt;
+            if (it.tipo === 'tenda') { y = g.yt; }
+            else if (it.tipo === 'par') { y = g.yp; }
+            else if (it.tipo === 'extra') { y = g.yp + (extras.indexOf(it.nome) + 1) * g.dyE; }
+            else if (it.tipo === 'vaga') { y = g.gTop + g.gH - 4; }
+            const chaveP = it.regiao + it.est + it.tipo + (it.vaga || '') + (it.nome || '');
+            const n = ocupados[chaveP] = (ocupados[chaveP] || 0) + 1;
+            let left;
+            if (it.tipo === 'tenda') left = `${g.shedW / 2 + (n - 1) * (g.mob ? 10 : 18)}px`;
+            else if (it.tipo === 'vaga') { const cfg = GALPOES[it.est]; left = xVaga(pct, cfg.vagas.length, it.vaga || 0); }
+            else left = xc(pct, 0);
+            let top = y + 6, z = 20;
+            // opção C: o de trás sobe e vai para o lado (para dentro do mapa, se estiver perto da borda)
+            if (n > 1) {
+                const naVaga = it.tipo === 'vaga' || it.tipo === 'tenda';
+                const passo = (g.mob ? (naVaga ? 10 : 14) : (naVaga ? 18 : 24)) * (pct > 50 ? -1 : 1);
+                const sobe = g.mob ? (naVaga ? 16 : 12) : (naVaga ? 30 : 20);
+                left = `calc(${left} + ${(n - 1) * passo}px)`; top = top - (n - 1) * sobe; z = 20 + n;
+            }
+            it.lado = n > 1 ? 'cima' : (pct > 50 ? 'pos-2' : 'pos-1');   // o de trás mostra o ⏱ por cima
+            const h = htmlVeiculo(it, left, top, z);
+            if (it.regiao === 'N') htmlN += h; else htmlS += h;
+        });
+        camN.innerHTML = htmlN; camS.innerHTML = htmlS;
+    }
+
+    // ==========================================
+    // QUEM ABRE E QUEM FECHA A OFICINA CENTRAL HOJE (vem do COMAN)
+    // Sempre o dia de HOJE (não acompanha as setas ◀ ▶). Atualiza a cada 10 min; no fim de semana fica escondido.
+    // ==========================================
+    // (não escrever as duas barras juntas numa string: o Google corta o script)
+    const HTTPS_PAINEL = 'https:' + String.fromCharCode(47, 47);
+    function fmtTelPainel(t) {
+        const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+        if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+        return d;
+    }
+    function pessoaEscalaHtml(p, funcao) {
+        const rotulo = { abre: '🔓 Abre:', fecha: '🔒 Fecha:', central: '🏭 Central (abre e fecha):', norte: '🏭 Norte (abre e fecha):' }[funcao];
+        const tel = p && p.tel ? `<a class="escala-hoje-tel" href="${HTTPS_PAINEL}wa.me/${escapeHtml(p.tel)}" target="_blank" rel="noopener">💬 ${escapeHtml(fmtTelPainel(p.tel))}</a>`
+                               : `<span class="escala-hoje-sem">(sem contato)</span>`;
+        return `<span class="escala-hoje-pessoa"><span class="escala-hoje-func ${funcao}">${rotulo}</span>
+            <span class="escala-hoje-nome">${escapeHtml(p ? (p.completo || p.nome) : '—')}${p && p.permuta ? ' <span title="Permuta neste dia">🔁</span>' : ''}</span>${tel}</span>`;
+    }
+    function carregarEscalaHoje() {
+        const box = document.getElementById('escalaHoje');
+        if (!box || typeof google === 'undefined' || !google.script || !google.script.run) return;
+        google.script.run.withSuccessHandler(function(r) {
+            if (!r || r.fimDeSemana) { box.style.display = 'none'; return; }
+            if (r.sabado) {
+                box.innerHTML = `<div class="escala-hoje-linha"><span class="escala-hoje-tit">🔑 <b>Escala abertura/fechamento de sábado</b> · hoje ${escapeHtml(r.data.slice(0, 5))} · ${escapeHtml(r.horario)}</span>
+                    ${pessoaEscalaHtml(r.central, 'central')}<span class="escala-hoje-sep">|</span>${pessoaEscalaHtml(r.norte, 'norte')}</div>`;
+                box.style.display = 'block'; return;
+            }
+            if (!r.abre) { box.style.display = 'none'; return; }
+            box.innerHTML = `<div class="escala-hoje-linha"><span class="escala-hoje-tit">🔑 <b>Escala abertura/fechamento da Central</b> · hoje ${escapeHtml(r.data.slice(0, 5))}</span>
+                ${pessoaEscalaHtml(r.abre, 'abre')}<span class="escala-hoje-sep">|</span>${pessoaEscalaHtml(r.fecha, 'fecha')}</div>`;
+            box.style.display = 'block';
+        }).withFailureHandler(function(err) { console.error('Escala de hoje:', err); }).getAberturaFechamentoHoje();
+    }
+
+    // ==========================================
+    // PRÓXIMOS EVENTOS
+    // ==========================================
+    function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normalizarEventos(dados) {
+        if (typeof dados === 'string') { try { dados = JSON.parse(dados); } catch (e) { dados = []; } }
+        return Array.isArray(dados) ? dados : [];
+    }
+
+    function lerEventosLocal() {
+        try { return normalizarEventos(localStorage.getItem('cco_eventosGenericos')); }
+        catch (e) { return []; }
+    }
+
+    function renderizarEventos(eventos, aviso) {
+        const lista = document.getElementById('listaEventos');
+        if (!lista) return;
+        const hojeStr = formatDateToYYYYMMDD(new Date());
+        const futuros = eventos
+            .filter(e => e && e.data && String(e.data).slice(0, 10) >= hojeStr)
+            .sort((a, b) => String(a.data).slice(0, 10).localeCompare(String(b.data).slice(0, 10)));
+        const avisoHtml = aviso ? `<p style="color:#b26a00; font-size:11px;">${aviso}</p>` : '';
+        if (futuros.length === 0) {
+            lista.innerHTML = `<p style="color:#666; font-size:13px;">Nenhum evento futuro.</p>${avisoHtml}`;
+            return;
+        }
+        lista.innerHTML = futuros.map(ev => {
+            const dataFormatada = String(ev.data).slice(0, 10).split('-').reverse().join('/');
+            const nome = ev.nome || ev.titulo || '';
+            let resp = '';
+            if (ev.vltResponsavel) resp = ev.vltResponsavel === 'auto' ? 'Auto' : (ev.vltResponsavel === 'Loco' ? 'Loco' : 'VLT ' + ev.vltResponsavel);
+            const respHtml = resp ? ` <span style="font-size:11px; color:#666;">(${escapeHtml(resp)})</span>` : '';
+            const descHtml = ev.descricao ? `<div style="font-size:11px; color:#666; margin-top:2px;">${escapeHtml(ev.descricao)}</div>` : '';
+            return `<div class="evento-item"><div class="evento-data">📅 ${dataFormatada}</div><div class="evento-titulo">📌 ${escapeHtml(nome)}${respHtml}</div>${descHtml}</div>`;
+        }).join('') + avisoHtml;
+    }
+
+    function carregarEventos() {
+        const lista = document.getElementById('listaEventos');
+        if (!lista) return;
+        lista.innerHTML = '<p style="color:#666; font-size:13px;">Buscando eventos...</p>';
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+            renderizarEventos(lerEventosLocal(), '⚠️ Sem conexão com a nuvem (mostrando a última cópia salva).');
+            return;
+        }
+        google.script.run
+            .withSuccessHandler(function(res) {
+                let eventos = normalizarEventos(res);
+                if (eventos.length > 0) { try { localStorage.setItem('cco_eventosGenericos', JSON.stringify(eventos)); } catch (e) {} }
+                else eventos = lerEventosLocal();
+                renderizarEventos(eventos);
+            })
+            .withFailureHandler(function(err) {
+                console.error('Erro ao carregar eventos:', err);
+                renderizarEventos(lerEventosLocal(), '⚠️ Erro ao buscar eventos na nuvem (mostrando a última cópia salva).');
+            })
+            .getEventosNuvem();
+    }
+</script>
+</body>
+</html>
