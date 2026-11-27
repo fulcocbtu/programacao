@@ -1,0 +1,14 @@
+{
+  "name": "Programação Semanal - FulcoTec",
+  "short_name": "Prog. Semanal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0056b3",
+  "icons": [
+    { "src": "prog-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "prog-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "prog-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
